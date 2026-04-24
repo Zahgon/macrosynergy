@@ -414,36 +414,7 @@ class BasePanelBootstrap(ABC):
             This can be used to increase the variation between bootstrap datasets.
             Default is None and currently not implemented.
         """
-        # bootstrap_method
-        if not isinstance(bootstrap_method, str):
-            raise TypeError(
-                f"bootstrap_method must be a string. Got {type(bootstrap_method)}."
-            )
-        if bootstrap_method not in [
-            "panel",
-            "period",
-            "cross",
-            "cross_per_period",
-            "period_per_cross",
-        ]:
-            raise ValueError(
-                f"bootstrap_method must be one of 'panel', 'period', 'cross',"
-                " 'cross_per_period', 'period_per_cross'. Got {bootstrap_method}."
-            )
-
-        # resample_ratio
-        if not isinstance(resample_ratio, (int, float)):
-            raise TypeError(
-                f"resample_ratio must be an integer or a float. Got {type(resample_ratio)}."
-            )
-        if resample_ratio <= 0:
-            raise ValueError("resample_ratio must be greater than 0.")
-        if resample_ratio > 1:
-            raise ValueError("resample_ratio must be less than or equal to 1.")
-
-        # max_features
-        if max_features is not None:
-            raise NotImplementedError("max_features is not implemented yet.")
+        pass
 
 
 if __name__ == "__main__":

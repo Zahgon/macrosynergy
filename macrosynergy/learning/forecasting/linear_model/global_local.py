@@ -144,34 +144,7 @@ class GlobalLocalRegression(BaseEstimator, RegressorMixin):
             with the global coefficients and the rest correspond to the local coefficients
             for each country.
         """
-        weights = weights.reshape(self.n_cids_ + 1, self.n_features_)
-        total_loss = 0.0
-        global_beta = weights[-1, :]
-        
-        # Likelihood
-        for i, g in enumerate(self.cids_):
-            X_g = self.X_cid_[g]
-            y_g = self.y_cid_[g]
-            preds = X_g @ weights[i]
-            residuals = y_g - preds
-
-            if self.Xy_cid_weights_ is not None:
-                w_g = self.Xy_cid_weights_[g]
-                total_loss += np.average(residuals**2, weights=w_g)
-            else:
-                total_loss += np.mean(residuals**2)
-        
-        # Local-to-global regularization term
-        if self.local_lambda > 0:
-            reg = np.sum((weights[:-1] - global_beta)**2)
-            total_loss += self.local_lambda * reg
-            
-        # Global regularization term
-        if self.global_lambda > 0:
-            reg = np.sum(global_beta**2)
-            total_loss += self.global_lambda * reg
-            
-        return total_loss
+        pass
     
     def loss_derivative(self, weights):
         """
@@ -184,32 +157,7 @@ class GlobalLocalRegression(BaseEstimator, RegressorMixin):
             with the global coefficients and the rest correspond to the local coefficients
             for each country. 
         """
-        weights = weights.reshape(self.n_cids_ + 1, self.n_features_)
-        global_beta = weights[-1]
-        
-        grads = np.zeros_like(weights)
-
-        for i, cid in enumerate(self.cids_):
-            X_i = self.X_cid_[cid]
-            y_i = self.y_cid_[cid]
-            beta_i = weights[i]
-            preds = X_i @ beta_i
-            residual = preds - y_i
-            
-            if self.Xy_cid_weights_ is not None:
-                w_i = self.Xy_cid_weights_[cid]
-                grad_i = 2 * (X_i.T @ (residual * w_i)) / np.sum(w_i)
-            else:
-                grad_i = 2 * X_i.T @ residual / len(residual)
-
-            grad_i += 2 * self.local_lambda * (beta_i - global_beta)
-            grads[i] = grad_i
-
-        # Gradient for global beta
-        grad_g = 2 * self.local_lambda * np.sum(global_beta - weights[:-1], axis=0) + 2 * self.global_lambda * global_beta
-        grads[-1] = grad_g
-
-        return grads.flatten()
+        pass
     
     def predict(self, X):
         """

@@ -818,8 +818,7 @@ class DataQueryInterface(object):
         inheriting from this class. This method is used by the `_concurrent_loop()`
         method.
         """
-
-        return self._fetch(url=url, params=params, tracking_id=tracking_id)
+        pass
 
     def get_catalogue(
         self,

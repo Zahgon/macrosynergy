@@ -334,20 +334,14 @@ def _statsmodels_plot_acf_wrapper(df, plt_dict, ax, **kwargs):
     """
     Wrapper function for statsmodels plot_acf.
     """
-    y = plt_dict["Y"][0]
-    cid, xcat = str(y).split("_", 1)
-    selected_df = df.loc[cid, xcat]
-    plot_acf_sm(x=selected_df["value"], ax=ax, title=cid, **kwargs)
+    pass
 
 
 def _statsmodels_plot_pacf_wrapper(df, plt_dict, ax, **kwargs):
     """
     Wrapper function for statsmodels plot_pacf.
     """
-    y = plt_dict["Y"][0]
-    cid, xcat = str(y).split("_", 1)
-    selected_df = df.loc[cid, xcat]
-    plot_pacf_sm(x=selected_df["value"], ax=ax, title=cid, **kwargs)
+    pass
 
 
 def _checks_plot_acf(

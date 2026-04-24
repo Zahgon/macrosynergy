@@ -247,23 +247,7 @@ class CategoryRelations(object):
         List[str]
             usable: List of the common cross-sections across the two categories.
         """
-
-        set_1 = set(df[df["xcat"] == xcats[0]]["cid"])
-        set_2 = set(df[df["xcat"] == xcats[1]]["cid"])
-
-        miss_1 = list(set(cids).difference(set_1))
-        miss_2 = list(set(cids).difference(set_2))
-
-        if len(miss_1) > 0:
-            print(f"{xcats[0]} misses: {sorted(miss_1)}.")
-            warnings.warn(f"{xcats[0]} misses: {sorted(miss_1)}.", UserWarning)
-        if len(miss_2) > 0:
-            print(f"{xcats[1]} misses: {sorted(miss_2)}.")
-            warnings.warn(f"{xcats[1]} misses: {sorted(miss_2)}.", UserWarning)
-
-        usable = list(set_1.intersection(set_2).intersection(set(cids)))
-
-        return usable
+        pass
 
     @staticmethod
     def apply_slip(
@@ -316,26 +300,7 @@ class CategoryRelations(object):
             returns the same multi-indexed DataFrame but with an adjusted series
             inline with the 'change' parameter.
         """
-
-        if change not in ["diff", "pch"]:
-            raise ValueError("change must be 'diff' or 'pch'.")
-
-        df_lists = []
-        for c in shared_cids:
-            temp_df: pd.DataFrame = df.loc[c].copy()
-
-            if change == "diff":
-                temp_df[expln_var] = temp_df[expln_var].diff(periods=n_periods)
-            elif change == "pch":
-                temp_df[expln_var] = temp_df[expln_var].pct_change(periods=n_periods)
-
-            temp_df["cid"] = c
-            temp_df = temp_df.set_index("cid", append=True)
-            df_lists.append(temp_df)
-
-        df_ = pd.concat(df_lists)
-        df_ = df_.dropna(axis=0, how="any")
-        return df_
+        pass
 
     @classmethod
     def outlier_trim(cls, df: pd.DataFrame, xcats: List[str], xcat_trims: List[float]):
@@ -367,16 +332,7 @@ class CategoryRelations(object):
             set to NaN, and subsequently excluded from any regression modelling or
             correlation coefficients.
         """
-
-        xcat_dict = dict(zip(xcats, xcat_trims))
-
-        for k, v in xcat_dict.items():
-            # if the trim value is None, then leave the series as is
-            if v is not None:
-                df[k] = np.where(np.abs(df[k]) < v, df[k], np.nan)
-
-        df = df.dropna(axis=0, how="any")
-        return df
+        pass
 
     def corr_prob_calc(
         self, df_probability: Union[pd.DataFrame, List[pd.DataFrame]], prob_est: str
@@ -498,15 +454,7 @@ class CategoryRelations(object):
 
     def annotate_facet(self, data, **kws):
         """Annotate each graph within the facet grid."""
-
-        x = data[self.xcats[0]].to_numpy()
-        y = data[self.xcats[1]].to_numpy()
-        coeff, pval = stats.pearsonr(x, y)
-
-        cpl = np.round(coeff, 3)
-        fields = "Correlation coefficient: "
-        ax = plt.gca()
-        ax.text(0.04, 0.1, f"{fields} {cpl}", fontsize=10, transform=ax.transAxes)
+        pass
 
     def reg_scatter(
         self,
@@ -1028,11 +976,7 @@ if __name__ == "__main__":
     dfdx.loc[dfdx["real_date"].dt.year > 2007, "ERA"] = "from 2010"
 
     def modify_cry_values(group):
-        if group.name[1] == "CRY":  # Check if xcat is "cry"
-            mask = np.ones(len(group), dtype=bool)
-            mask[np.arange(len(group)) % 20 != 0] = False  # Keep only every 20th row
-            group.loc[~mask, "value"] = 0  # Set all other rows to zero
-        return group
+        pass
 
     dfdx = dfdx.groupby(["cid", "xcat"], group_keys=False).apply(modify_cry_values)
 

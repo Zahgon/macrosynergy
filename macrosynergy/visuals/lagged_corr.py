@@ -171,51 +171,7 @@ def _plot_lagged_corr(
     """
     Compute and plot cross-correlation.
     """
-    if isinstance(lags, int):
-        lags = list(range(lags + 1))
-
-    cid = plt_dict["Y"][0].split("_")[0]
-
-    target_df = (
-        df.loc[(cid, target_xcat), ["real_date", "value"]]
-        .rename(columns={"value": "value_target"})
-        .reset_index(drop=True)
-    )
-    signal_df = (
-        df.loc[(cid, signal_xcat), ["real_date", "value"]]
-        .rename(columns={"value": "value_signal"})
-        .reset_index(drop=True)
-    )
-
-    merged_df = target_df.merge(signal_df, on="real_date")
-
-    cross_corrs = []
-    for lag in lags:
-        shifted_signal = merged_df["value_signal"].shift(lag)
-        shifted_target = merged_df["value_target"]
-
-        valid_mask = shifted_signal.notna() & shifted_target.notna()
-
-        if remove_zero_predictor:
-            valid_mask &= shifted_signal != 0
-
-        corr = (
-            shifted_signal[valid_mask].corr(shifted_target[valid_mask])
-            if valid_mask.any()
-            else np.nan
-        )
-
-        cross_corrs.append(corr)
-
-    if ax is None:
-        fig, ax = plt.subplots(figsize=(8, 5))
-
-    ax.stem(lags, cross_corrs)
-    ax.axhline(0, color="black", linestyle="--", lw=1)
-    ax.set_title(cid)
-    plt.xticks(lags)
-
-    return ax
+    pass
 
 
 def _checks_plot_lc(

@@ -318,40 +318,25 @@ def generate_lines(sig_len: int, style: str = "linear") -> Union[np.ndarray, Lis
     """
 
     def _sawtooth(sig_len: int) -> np.ndarray:
-        max_cycles = 4
-        _tmp = sig_len // max_cycles
-        up = np.tile(np.arange(-100, 100, 200 / _tmp), max_cycles * 2)
-        return np.abs(up)[:sig_len]
+        pass
 
     def _sharp_hill(sig_len: int) -> np.ndarray:
-        return np.concatenate(
-            [
-                np.arange(1, sig_len // 4 + 1) * 100 / sig_len,
-                np.arange(sig_len // 4, sig_len // 4 * 3 + 1)[::-1] * 100 / sig_len,
-                np.arange(sig_len // 4 * 3, sig_len + 1) * 100 / sig_len,
-            ]
-        )
+        pass
 
     def _four_bit_sine(sig_len: int) -> np.ndarray:
-        return np.concatenate(
-            [
-                np.arange(1, sig_len // 4 + 1) * 100 / sig_len,
-                np.arange(sig_len // 4, sig_len // 4 * 3 + 1)[::-1] * 100 / sig_len,
-                np.arange(sig_len // 4 * 3, sig_len + 1) * 100 / sig_len,
-            ]
-        )
+        pass
 
     def _sine(sig_len: int) -> np.ndarray:
-        return np.sin(np.arange(1, sig_len + 1) * np.pi / (sig_len / 2)) * 50 + 50
+        pass
 
     def _cosine(sig_len: int) -> np.ndarray:
-        return np.cos(np.arange(1, sig_len + 1) * np.pi / (sig_len / 2)) * 50 + 50
+        pass
 
     def _linear(sig_len: int) -> np.ndarray:
-        return np.arange(1, sig_len + 1) * 100 / sig_len
+        pass
 
     def _decreasing_linear(sig_len: int) -> np.ndarray:
-        return _linear(sig_len)[::-1]
+        pass
 
     if not isinstance(sig_len, int):
         raise TypeError("`sig_len` must be an integer.")

@@ -295,9 +295,7 @@ class RandomEffects(BaseEstimator):
         pd.Series
             The p-values.
         """
-        zstat = self.params / self.std_errors
-        pvals = 2 * (1 - stats.norm.cdf(np.abs(zstat)))
-        return pd.Series(pvals, index=self.features, name="pvals")
+        pass
 
 
 if __name__ == "__main__":

@@ -43,24 +43,8 @@ class MultiOutputMCR(nn.Module):
         y_true : torch.Tensor
             True outputs (returns).
         """
-        if not self.skip_validation:
-            self._check_forward_params(y_pred, y_true)
-
-        returns = y_true * y_pred
-        mean_returns = torch.mean(returns, axis = 1)
-        std_returns = torch.std(returns, axis = 1)
-
-        return - torch.mean(mean_returns / std_returns)
+        pass
     
     def _check_forward_params(self, y_pred, y_true):
         """ Check parameters for forward method """
-        if not isinstance(y_true, torch.Tensor):
-            raise TypeError("y_true must be a torch.Tensor")
-        if y_true.shape[1] < 2:
-            raise ValueError("y_true must have at least 2 outputs (shape[1] >= 2)")
-        if not isinstance(y_pred, torch.Tensor):
-            raise TypeError("y_pred must be a torch.Tensor")
-        if y_pred.shape[1] < 2:
-            raise ValueError("y_pred must have at least 2 outputs (shape[1] >= 2)")
-        if y_true.shape != y_pred.shape:
-            raise ValueError("y_true and y_pred must have the same shape")
+        pass

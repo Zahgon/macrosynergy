@@ -112,33 +112,7 @@ class Basket(object):
             all postfixes, [3] a dictionary of wide time series panel dataframes for all
             postfixes.
         """
-
-        pfx_flag = pfx is not None
-        self.__dict__[pf_name + "_flag"] = pfx_flag
-        self.__dict__["ticks_" + pf_name] = []
-        if pfx_flag:
-            error = f"'{pf_name}' must be a <str> or a <List[str]>."
-            assert isinstance(pfx, (list, str)), error
-            pfx = [pfx] if isinstance(pfx, str) else pfx
-            self.__dict__[pf_name] = pfx
-
-            dfws_pfx: Dict[str, pd.DataFrame] = {}
-            for cat in pfx:
-                ticks = [con + cat for con in self.contracts]
-                self.__dict__["ticks_" + pf_name] += ticks
-                dfws_pfx[cat] = self.pivot_dataframe(df, ticks)
-                if dfws_pfx[cat].empty:
-                    raise ValueError(f"Empty dataframe for contract-type: {cat}")
-                missing = set(ticks) - set(dfws_pfx[cat].columns)
-                if missing:
-                    raise ValueError(
-                        f"Missing tickers in dataframe for contract-type: {cat}: {missing}"
-                    )
-
-        else:
-            dfws_pfx = None
-
-        self.__dict__["dfws_" + pf_name] = dfws_pfx
+        pass
 
     @staticmethod
     def pivot_dataframe(df: QuantamentalDataFrame, tick_list: List[str]):
@@ -158,12 +132,7 @@ class Basket(object):
         ~pandas.DataFrame
             wide dataframe.
         """
-
-        return (
-            QuantamentalDataFrame(df=df)
-            .reduce_df_by_ticker(tickers=tick_list)
-            .to_wide()
-        )
+        pass
 
     @staticmethod
     def date_check(date_string):
@@ -839,20 +808,7 @@ class Basket(object):
         ~pandas.DataFrame
             standardised dataframe.
         """
-
-        select = ["cid", "xcat", "real_date", "value"]
-
-        cid_func = lambda t: t.split("_")[0]
-        xcat_func = lambda t: "_".join(t.split("_")[1:])
-
-        cids_w_df = list(map(cid_func, df["ticker"]))
-        df["cid"] = np.array(cids_w_df)
-
-        df = df.rename(columns={"ticker": "xcat"})
-        df["xcat"] = np.array(list(map(xcat_func, df["xcat"])))
-
-        df = df[select]
-        return df
+        pass
 
     def return_basket(self, basket_names: Union[str, List[str]] = None):
         """
@@ -871,29 +827,7 @@ class Basket(object):
             standardized DataFrame with the basket return and (possibly) carry data in
             standard form, i.e. columns 'cid', 'xcat', 'real_date' and 'value'.
         """
-
-        if basket_names is None:
-            basket_names = list(self.dict_retcry.keys())
-
-        basket_error = "String or List of basket names expected."
-        assert isinstance(basket_error, (list, str)), basket_error
-        if isinstance(basket_names, str):
-            basket_names = [basket_names]
-
-        ret_baskets = []
-        for b in basket_names:
-            try:
-                dfw_retcry = self.dict_retcry[b]
-            except KeyError as e:
-                print(f"Basket not found - call make_basket() method first: {e}.")
-            else:
-                qdf = QuantamentalDataFrame.from_wide(dfw_retcry)
-                ret_baskets.append(qdf)
-
-        return_df = QuantamentalDataFrame.from_qdf_list(ret_baskets)
-        return QuantamentalDataFrame(
-            df=return_df, _initialized_as_categorical=self._as_categorical
-        ).to_original_dtypes()
+        pass
 
     def return_weights(self, basket_names: Union[str, List[str]] = None):
         """

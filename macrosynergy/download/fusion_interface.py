@@ -86,23 +86,7 @@ def cache_decorator(
 
     def decorator(func: CachedType) -> CachedType:
         # wrap the function itself in an LRU cache
-        cached_func = functools.lru_cache(maxsize=maxsize)(func)
-        last_clear = time.time()
-
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            nonlocal last_clear
-            now = time.time()
-            # if TTL has expired, clear everything
-            if now - last_clear >= ttl:
-                cached_func.cache_clear()
-                last_clear = now
-            # call the cached version
-            return cached_func(*args, **kwargs)
-
-        # expose cache_clear for manual use if desired
-        wrapper.cache_clear = cached_func.cache_clear  # type: ignore[attr-defined]
-        return wrapper  # type: ignore[return-value]
+        pass
 
     return decorator
 
@@ -364,9 +348,7 @@ class SimpleFusionAPIClient:
         Dict[str, Any]
             API response containing the common catalog.
         """
-        # /v1/catalogs/common
-        endpoint: str = "catalogs/common"
-        return self._request(method="GET", endpoint=endpoint, **kwargs)
+        pass
 
     @cache_decorator(CACHE_TTL)
     def get_products(self, **kwargs) -> Dict[str, Any]:
@@ -385,9 +367,7 @@ class SimpleFusionAPIClient:
         Dict[str, Any]
             API response containing the list of products.
         """
-        # /v1/catalogs/common/products
-        endpoint: str = "catalogs/common/products"
-        return self._request(method="GET", endpoint=endpoint, **kwargs)
+        pass
 
     @cache_decorator(CACHE_TTL)
     def get_product_details(
@@ -446,9 +426,7 @@ class SimpleFusionAPIClient:
         Dict[str, Any]
             API response containing the dataset details.       
         """
-        # /v1/catalogs/{catalog}/datasets/{dataset}
-        endpoint: str = f"catalogs/{catalog}/datasets/{dataset}"
-        return self._request(method="GET", endpoint=endpoint, **kwargs)
+        pass
 
     @cache_decorator(CACHE_TTL)
     def get_dataset_series(
@@ -513,11 +491,7 @@ class SimpleFusionAPIClient:
         Dict[str, Any]
             API response containing the details of the specified series member.
         """
-        # /v1/catalogs/{catalog}/datasets/{dataset}/datasetseries/{seriesmember}
-        endpoint: str = (
-            f"catalogs/{catalog}/datasets/{dataset}/datasetseries/{seriesmember}"
-        )
-        return self._request(method="GET", endpoint=endpoint, **kwargs)
+        pass
 
     @cache_decorator(CACHE_TTL)
     def get_seriesmember_distributions(
@@ -551,9 +525,7 @@ class SimpleFusionAPIClient:
             API response containing the available distributions for the specified series
             member.
         """
-        # /v1/catalogs/{catalog}/datasets/{dataset}/datasetseries/{seriesmember}/distributions
-        endpoint: str = f"catalogs/{catalog}/datasets/{dataset}/datasetseries/{seriesmember}/distributions"
-        return self._request(method="GET", endpoint=endpoint, **kwargs)
+        pass
 
     def get_seriesmember_distribution_details(
         self, catalog: str, dataset: str, seriesmember: str, distribution: str, **kwargs
@@ -625,17 +597,7 @@ class SimpleFusionAPIClient:
         None
             The downloaded data is saved directly to the specified file.
         """
-        # /v1/catalogs/{catalog}/datasets/{dataset}/datasetseries/{seriesmember}/distributions/{distribution}
-        endpoint: str = f"catalogs/{catalog}/datasets/{dataset}/datasetseries/{seriesmember}/distributions/{distribution}"
-        headers: Dict[str, str] = self.oauth_handler.get_headers()
-
-        request_wrapper_stream_bytes_to_disk(
-            filename=filename,
-            headers=headers,
-            url=f"{self.base_url}/{endpoint}",
-            method="GET",
-            **kwargs,
-        )
+        pass
 
 
 def get_resources_df(
@@ -1223,13 +1185,7 @@ class JPMaQSFusionClient:
         pd.DataFrame
             A DataFrame containing the metadata for the specified ticker.
         """
-        metadata_catalog = self.get_metadata_catalog(**kwargs)
-        ticker_metadata = metadata_catalog[
-            metadata_catalog["Ticker"].str.lower() == ticker.lower()
-        ]
-        if ticker_metadata.empty:
-            raise ValueError(f"No metadata found for ticker '{ticker}'.")
-        return ticker_metadata.reset_index(drop=True)
+        pass
 
     def get_dataset_available_series(self, dataset: str, **kwargs) -> pd.DataFrame:
         """
@@ -1284,11 +1240,7 @@ class JPMaQSFusionClient:
             A DataFrame containing the available distributions for the specified series
             member.
         """
-        result = self.simple_fusion_client.get_seriesmember_distributions(
-            catalog=self._catalog, dataset=dataset, seriesmember=seriesmember, **kwargs
-        )
-        result = get_resources_df(result)
-        return result
+        pass
 
     def get_all_seriesmembers_for_all_datasets(
         self,
@@ -1379,18 +1331,7 @@ class JPMaQSFusionClient:
         pd.DataFrame
             A DataFrame containing the distribution data for the specified series member.
         """
-
-        result = self.simple_fusion_client.get_seriesmember_distribution_details(
-            catalog=self._catalog,
-            dataset=dataset,
-            seriesmember=seriesmember,
-            distribution=distribution,
-            as_bytes=True,
-            **kwargs,
-        )
-
-        result = read_parquet_from_bytes_to_pandas_dataframe(result)
-        return result
+        pass
 
     def download_series_member_distribution_to_disk(
         self,
@@ -1403,43 +1344,7 @@ class JPMaQSFusionClient:
         keep_raw_data: bool = False,
         **kwargs,
     ) -> None:
-        os.makedirs(save_directory, exist_ok=True)
-        is_catalog_dataset = dataset in self.metadata_datesets
-        filename = os.path.join(
-            save_directory, f"{dataset}-{seriesmember}.{distribution}"
-        )
-        self.simple_fusion_client.get_seriesmember_distribution_details_to_disk(
-            filename=filename,
-            catalog=self._catalog,
-            dataset=dataset,
-            seriesmember=seriesmember,
-            distribution=distribution,
-            **kwargs,
-        )
-        ftype = "catalog" if is_catalog_dataset else "series member"
-        if not os.path.exists(filename):
-            raise FileNotFoundError(
-                f"Failed to download {ftype} distribution to {filename}."
-            )
-        else:
-            print(f"Successfully downloaded {ftype} distribution to {filename}.")
-
-        if is_catalog_dataset:
-            return
-
-        convert_ticker_based_parquet_file_to_qdf(
-            filename=filename,
-            as_csv=as_csv,
-            qdf=qdf,
-            keep_raw_data=keep_raw_data,
-        )
-        if qdf:
-            msg_str = (
-                f"Successfully converted {filename} to Quantamental Data Format (QDF)"
-            )
-            if as_csv:
-                msg_str += " and saved as CSV"
-            print(msg_str)
+        pass
 
     def get_latest_seriesmember_identifier(
         self,
@@ -1497,25 +1402,7 @@ class JPMaQSFusionClient:
         pd.DataFrame
             A DataFrame containing the latest distribution for the specified dataset.
         """
-        latest_series_member = self.get_latest_seriesmember_identifier(
-            dataset=dataset,
-            **kwargs,
-        )
-
-        dist_df = self.download_series_member_distribution(
-            dataset=dataset,
-            seriesmember=latest_series_member,
-            distribution=distribution,
-            **kwargs,
-        )
-
-        if qdf:
-            dist_df = convert_ticker_based_pandas_df_to_qdf(
-                df=dist_df,
-                categorical=categorical,
-            )
-
-        return dist_df
+        pass
 
     def download_and_filter_series_member_distribution(
         self,
@@ -1557,24 +1444,7 @@ class JPMaQSFusionClient:
         pd.DataFrame
             A DataFrame containing the filtered distribution for the specified series member.
         """
-        result = self.simple_fusion_client.get_seriesmember_distribution_details(
-            catalog=self._catalog,
-            dataset=dataset,
-            seriesmember=seriesmember,
-            distribution=distribution,
-            as_bytes=True,
-            **kwargs,
-        )
-
-        result = read_parquet_from_bytes_to_pyarrow_table(result)
-        result = filter_parquet_table_as_qdf(
-            table=result,
-            tickers=tickers,
-            start_date=start_date,
-            end_date=end_date,
-            qdf=qdf,
-        )
-        return result.to_pandas()
+        pass
 
     def download_latest_distribution_to_disk(
         self,
@@ -1586,19 +1456,7 @@ class JPMaQSFusionClient:
         keep_raw_data: bool = False,
         **kwargs,
     ) -> None:
-        latest_series_member = self.get_latest_seriesmember_identifier(
-            dataset=dataset, **kwargs
-        )
-        self.download_series_member_distribution_to_disk(
-            save_directory=save_directory,
-            dataset=dataset,
-            seriesmember=latest_series_member,
-            distribution=distribution,
-            qdf=qdf,
-            as_csv=as_csv,
-            keep_raw_data=keep_raw_data,
-            **kwargs,
-        )
+        pass
 
     def _download_multiple_distributions_to_disk(
         self,
@@ -1919,20 +1777,7 @@ class JPMaQSFusionClient:
             end_date: str,
             **kwargs,
         ) -> pd.DataFrame:
-            series_member = self.get_latest_seriesmember_identifier(
-                dataset=dataset, **kwargs
-            )
-            df = self.download_and_filter_series_member_distribution(
-                dataset=dataset,
-                seriesmember=series_member,
-                tickers=tickers,
-                start_date=start_date,
-                end_date=end_date,
-                qdf=qdf,
-                **kwargs,
-            )
-            df["dataset"] = dataset
-            return df
+            pass
 
         _commonargs = dict(tickers=tickers, start_date=start_date, end_date=end_date)
 

@@ -778,21 +778,7 @@ class BetaEstimator(BasePanelLearner):
             A dataframe of out-of-sample hedged returns derived from beta estimation
             processes.
         """
-        # Checks
-        hedged_return_xcat = self._checks_get_hedged_returns(
-            hedged_return_xcat=hedged_return_xcat
-        )
-
-        if hedged_return_xcat is None:
-            hedged_returns = self.hedged_returns
-        else:
-            hedged_returns = self.hedged_returns[
-                self.hedged_returns.xcat.isin(hedged_return_xcat)
-            ]
-
-        return QuantamentalDataFrame(
-            hedged_returns, _initialized_as_categorical=self.df.InitializedAsCategorical
-        ).to_original_dtypes()
+        pass
 
     def _checks_get_hedged_returns(
         self,
@@ -813,22 +799,7 @@ class BetaEstimator(BasePanelLearner):
             Category name or list of category names for the panel of derived hedged
             returns.
         """
-        if hedged_return_xcat is not None:
-            if isinstance(hedged_return_xcat, str):
-                hedged_return_xcat = [hedged_return_xcat]
-            elif not isinstance(hedged_return_xcat, list):
-                raise TypeError("hedged_return_xcat must be a string or a list")
-            if not all(isinstance(xcat, str) for xcat in hedged_return_xcat):
-                raise TypeError(
-                    "All elements in hedged_return_xcat, when a list, must be strings."
-                )
-            if not (
-                set(hedged_return_xcat).issubset(self.hedged_returns["xcat"].unique())
-            ):
-                raise ValueError(
-                    "hedged_return_xcat must be a valid hedged return category within the class instance."
-                )
-        return hedged_return_xcat
+        pass
 
     def get_betas(
         self,
@@ -850,17 +821,7 @@ class BetaEstimator(BasePanelLearner):
         pd.DataFrame
             A dataframe of estimated betas derived from beta estimation processes.
         """
-        # Checks
-        beta_xcat = self._checks_get_betas(beta_xcat=beta_xcat)
-
-        if beta_xcat is None:
-            betas = self.betas
-        else:
-            betas = self.betas[self.betas.xcat.isin(beta_xcat)]
-
-        return QuantamentalDataFrame(
-            betas, _initialized_as_categorical=self.df.InitializedAsCategorical
-        ).to_original_dtypes()
+        pass
 
     def _checks_get_betas(
         self,
@@ -881,20 +842,7 @@ class BetaEstimator(BasePanelLearner):
             Category name or list of category names for the panel of estimated contract
             betas.
         """
-        if beta_xcat is not None:
-            if isinstance(beta_xcat, str):
-                beta_xcat = [beta_xcat]
-            if not isinstance(beta_xcat, list):
-                raise TypeError("beta_xcat must be a string or a list")
-            if not all(isinstance(xcat, str) for xcat in beta_xcat):
-                raise TypeError(
-                    "All elements in beta_xcat, when a list, must be strings."
-                )
-            if not (set(beta_xcat).issubset(self.betas["xcat"].unique())):
-                raise ValueError(
-                    "beta_xcat must be a valid beta category within the class instance."
-                )
-        return beta_xcat
+        pass
 
     def _get_mean_abs_corrs(
         self,
@@ -931,7 +879,7 @@ class BetaEstimator(BasePanelLearner):
         # This is done so that one can groupby cross-section and apply this function directly
 
         def calculate_correlation(group):
-            return abs(group[xcat].corr(group[self.benchmark_xcat], method=correlation))
+            pass
 
         # Calculate the mean absolute correlation over all cross sections
         mean_abs_corr = (

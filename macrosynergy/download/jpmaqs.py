@@ -354,60 +354,27 @@ def _get_ts(ts: dict) -> dict:
 
 
 def _get_ticker(ts: dict) -> str:
-    return _get_expr(ts).split(",")[1]
+    pass
 
 
 def _get_xcat(ticker: str) -> str:
-    return ticker.split("_", 1)[1]
+    pass
 
 
 def _ticker_filename(ticker: str, save_path: str) -> str:
-    return os.path.join(save_path, _get_xcat(ticker), f"{ticker}.csv")
+    pass
 
 
 def _save_qdf(data: List[dict], save_path: str) -> None:
-    for ticker in sorted(set(map(_get_ticker, data))):
-        ticker_filename = _ticker_filename(ticker, save_path)
-        os.makedirs(os.path.dirname(ticker_filename), exist_ok=True)
-        ts = [_ts for _ts in data if _get_ticker(_ts) == ticker]
-        df: QuantamentalDataFrame = QuantamentalDataFrame.from_qdf_list(
-            [timeseries_to_qdf(_ts) for _ts in ts]
-        ).drop(columns=["cid", "xcat"])
-
-        if os.path.exists(_ticker_filename(ticker, save_path)):
-            edf = pd.read_csv(
-                ticker_filename, parse_dates=["real_date"], index_col="real_date"
-            )
-            edf = edf.drop(columns=[col for col in edf.columns if col in df.columns])
-            df = pd.concat([edf, df.set_index("real_date")], axis=1).reset_index()
-            os.remove(ticker_filename)
-        df.to_csv(ticker_filename, index=False)
-
-    return
+    pass
 
 
 def _save_timeseries_as_column(data: List[dict], save_path: str) -> None:
-    for ts in data:
-        if _get_ts(ts) is None:
-            continue
-        expr = _get_expr(ts)
-        df = timeseries_to_column(ts)
-        if df.empty:
-            continue
-        df.reset_index().to_csv(os.path.join(save_path, f"{expr}.csv"), index=False)
-    return
+    pass
 
 
 def _save_timeseries(data: List[dict], save_path: str):
-    data = [d for d in data if d is not None]
-    if len(data) == 0:
-        return
-
-    for ts in data:
-        with open(os.path.join(save_path, f"{_get_expr(ts)}.json"), "w") as f:
-            json.dump(ts, f)
-
-    return
+    pass
 
 
 def validate_downloaded_df(
@@ -534,26 +501,15 @@ def validate_downloaded_df(
 
 
 def _get_expressions_from_qdf_csv(file_path: str) -> List[str]:
-    ticker = os.path.basename(file_path).split(".")[0]
-    with open(file_path, "r", encoding="utf-8") as f:
-        headers = f.readline().strip().split(",")
-
-        assert len(set(headers)) == len(headers), f"Duplicate headers in {file_path}"
-        metrics = set(headers) - set(["real_date"])
-        return [f"DB(JPMAQS,{ticker},{metric})" for metric in metrics]
+    pass
 
 
 def _get_expressions_from_wide_csv(file_path: str) -> List[str]:
-    with open(file_path, "r", encoding="utf-8") as f:
-        headers = f.readline().strip().split(",")
-        assert len(set(headers)) == len(headers), f"Duplicate headers in {file_path}"
-        expression = list(set(headers) - set(["real_date"]))
-        return expression
+    pass
 
 
 def _get_expressions_from_json(file_path: str) -> List[str]:
-    with open(file_path, "r", encoding="utf-8") as f:
-        return [_get_expr(json.load(f))]
+    pass
 
 
 def get_expressions_from_file(
@@ -576,20 +532,7 @@ def get_expressions_from_file(
     List[str]
         list of expressions found in the file.
     """
-
-    if not os.path.exists(file_path):
-        raise FileNotFoundError(f"File {file_path} does not exist.")
-
-    if not as_dataframe:
-        return _get_expressions_from_json(file_path)
-
-    if dataframe_format not in ["qdf", "wide"]:
-        raise ValueError("`dataframe_format` must be one of 'qdf' or 'wide'.")
-
-    if dataframe_format == "qdf":
-        return _get_expressions_from_qdf_csv(file_path)
-    elif dataframe_format == "wide":
-        return _get_expressions_from_wide_csv(file_path)
+    pass
 
 
 def validate_downloaded_data(
@@ -620,41 +563,7 @@ def validate_downloaded_data(
     list[str]
         list of expressions that are missing from the downloaded data.
     """
-
-    if not os.path.isdir(path):
-        raise ValueError(f"Path {path} does not exist.")
-
-    ext = "csv" if as_dataframe else "json"
-    files = glob.glob(f"{path}/**/*.{ext}", recursive=True)
-
-    def get_expression_func(
-        file_path: str, as_dataframe=as_dataframe, dataframe_format=dataframe_format
-    ) -> List[str]:
-        return get_expressions_from_file(
-            file_path, as_dataframe=as_dataframe, dataframe_format=dataframe_format
-        )
-
-    all_exprs = []
-    all_exprs = joblib.Parallel(n_jobs=-1)(
-        joblib.delayed(get_expression_func)(file_path)
-        for file_path in tqdm(
-            files,
-            desc="Validating downloaded data",
-            disable=not show_progress,
-        )
-    )
-    # join all the lists of expressions
-    all_exprs = list(itertools.chain.from_iterable(all_exprs))
-
-    missing_exprs = sorted(set(expected_expressions) - set(all_exprs))
-
-    if len(missing_exprs) > 0:
-        logger.critical(
-            f"Some expressions are missing from the downloaded data. "
-            f"Missing expressions: {missing_exprs}"
-        )
-
-    return missing_exprs
+    pass
 
 
 class JPMaQSDownload(DataQueryInterface):
@@ -1016,16 +925,7 @@ class JPMaQSDownload(DataQueryInterface):
         dataframe_format: str,
         save_path: str,
     ) -> bool:
-        if not os.path.exists(save_path):
-            os.makedirs(save_path)
-        if as_dataframe:
-            if dataframe_format == "qdf":
-                _save_qdf(data, save_path)
-            elif dataframe_format == "wide":
-                _save_timeseries_as_column(data, save_path)
-        else:
-            _save_timeseries(data, save_path)
-        return True
+        pass
 
     def _fetch_timeseries(
         self,
@@ -1038,64 +938,7 @@ class JPMaQSDownload(DataQueryInterface):
         *args,
         **kwargs,
     ) -> Union[pd.DataFrame, List[Dict]]:
-        ts_list: List[dict] = self._fetch(
-            url=url, params=params, tracking_id=tracking_id
-        )
-        if not check_attributes_in_sync(ts_list):
-            expressions = [ts["attributes"][0]["expression"] for ts in ts_list]
-            error_str = f"Attributes for {expressions} are not in sync."
-            raise DataOutOfSyncError(error_str)
-
-        for its, ts in enumerate(ts_list):
-            if _get_ts(ts) is None:
-                self.unavailable_expressions.append(_get_expr(ts))
-                if "message" in ts["attributes"][0]:
-                    self.msg_warnings.append(ts["attributes"][0]["message"])
-                else:
-                    self.msg_warnings.append(
-                        f"Time series for expression {ts['attributes'][0]['expression']} is empty. "
-                        " No explanation was provided."
-                    )
-                ts_list[its] = None
-
-            if "message" in ts["attributes"][0]:
-                if "[FT] Limited Dataset Access Only" in ts["attributes"][0]["message"]:
-                    self.jpmaqs_access = False
-
-        ts_list: List[dict] = list(filter(None, ts_list))
-        logger.debug(f"Downloaded data for {len(ts_list)} expressions.")
-        logger.debug(f"Unavailable expressions: {self.unavailable_expressions}")
-        if save_path is not None:
-            try:
-                ts_list = [
-                    self._save_data(
-                        data=ts_list,
-                        as_dataframe=as_dataframe,
-                        dataframe_format=dataframe_format,
-                        save_path=save_path,
-                        *args,
-                        **kwargs,
-                    )
-                ]
-            except Exception as exc:
-                logger.error(f"Failed to save data to disk: {exc}")
-                self.msg_errors.append(f"Failed to save data to disk: {exc}")
-                raise exc
-        elif as_dataframe:
-            if dataframe_format == "qdf":
-                ts_list = [timeseries_to_qdf(ts) for ts in ts_list if ts is not None]
-            elif dataframe_format == "wide":
-                ts_list = concat_column_dfs(
-                    df_list=[timeseries_to_column(ts) for ts in ts_list]
-                )
-
-        downloaded_types = list(set(map(type, ts_list)))
-        logger.debug(
-            f"Object types in the downloaded data: {downloaded_types}"
-            + ("(saving to disk)" if save_path is not None else "")
-        )
-
-        return ts_list
+        pass
 
     def get_catalogue(
         self,
@@ -1202,115 +1045,7 @@ class JPMaQSDownload(DataQueryInterface):
 
 
         """
-
-        save_path: Optional[str] = None
-        if path == "":
-            print(
-                "Path explicitly provided as an empty string. "
-                "Assuming alternate saving method implemented."
-            )
-            save_path = ""
-        else:
-            path = os.path.expandvars(os.path.expanduser(path))
-            save_path = os.path.join(path, "JPMaQSData")
-            os.makedirs(save_path, exist_ok=True)
-            if overwrite:
-                msg = f"Overwriting data in {save_path}."
-                warnings.warn(msg)  # the user should be warned
-                logger.info(msg)  # but log doesn't need to be warning, info is fine
-                shutil.rmtree(save_path)
-                os.makedirs(save_path, exist_ok=True)
-
-            print(f"Downloading all JPMaQS data to disk. Saving to: `{save_path}`.")
-
-        start_date = "1990-01-01"
-        end_date = (datetime.datetime.today() + pd.offsets.BusinessDay(2)).strftime(
-            "%Y-%m-%d"
-        )
-        self.batch_size = batch_size or self.batch_size
-
-        self.check_connection(verbose=True)
-
-        if not expressions:
-            catalogue: List[str] = self.get_catalogue()
-            expressions = sorted(
-                construct_expressions(tickers=catalogue, metrics=self.valid_metrics)
-            )
-
-        # if all the expressions do not contain DB(JPMAQS, then we need set dataframe format to wide
-        if (
-            as_dataframe
-            and dataframe_format == "qdf"
-            and not all([expr.startswith("DB(JPMAQS") for expr in expressions])
-        ):
-            dataframe_format = "wide"
-            warnings.warn(
-                "The list of expressions contains non-JPMAQS expressions. "
-                "Setting dataframe format to 'wide'."
-            )
-        print(
-            "Downloading data from JPMaQS.\nTimestamp UTC: ",
-            datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
-        )
-        download_time_taken: float = timer()
-        data: List[Union[dict, QuantamentalDataFrame]] = self.download_data(
-            save_path=save_path,
-            expressions=expressions,
-            start_date=start_date,
-            end_date=end_date,
-            show_progress=show_progress,
-            as_dataframe=as_dataframe,
-            dataframe_format=dataframe_format,
-            delay_param=delay_param,
-            *args,
-            **kwargs,
-        )
-        download_time_taken: float = timer() - download_time_taken
-        assert all([d is True for d in data])
-        if path == "":
-            return
-        d_exprs = [
-            os.path.basename(csv).split(".")[0]
-            for csv in glob.glob(f"{save_path}/**/*.csv", recursive=True)
-        ]
-        if len(d_exprs) == 0:
-            raise ValueError("No data was downloaded.")
-
-        if as_dataframe and dataframe_format == "qdf":
-            d_exprs = construct_expressions(tickers=d_exprs, metrics=self.valid_metrics)
-
-        logger.info(f"Downloaded {len(d_exprs)} expressions.")
-
-        unavailable_expressions = validate_downloaded_data(
-            path=save_path,
-            expected_expressions=expressions,
-            as_dataframe=as_dataframe,
-            dataframe_format=dataframe_format,
-            show_progress=show_progress,
-        )
-
-        if len(unavailable_expressions) > 0:
-            if retry > 0:
-                logger.info(
-                    f"Retrying {len(unavailable_expressions)} unavailable expressions."
-                )
-                self.download_all_to_disk(
-                    path=path,
-                    expressions=unavailable_expressions,
-                    as_dataframe=as_dataframe,
-                    dataframe_format=dataframe_format,
-                    show_progress=show_progress,
-                    delay_param=delay_param,
-                    batch_size=batch_size,
-                    retry=retry - 1,
-                    overwrite=False,
-                    *args,
-                    **kwargs,
-                )
-            else:
-                print(f"Failed to download {len(unavailable_expressions)} expressions.")
-                for expr in unavailable_expressions:
-                    print(f"\t{expr}")
+        pass
 
     def download(
         self,

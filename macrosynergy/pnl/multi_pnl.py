@@ -393,22 +393,7 @@ class MultiPnL:
         ~pandas.DataFrame
             DataFrame containing the specified PnLs.
         """
-
-        if self.pnls_df is None:
-            raise ValueError("The PnLs have been added. Use add_pnl() first.")
-
-        if pnl_xcats is None:
-            return QuantamentalDataFrame(self.pnls_df, categorical=False)
-
-        else:
-            for i, pnl_xcat in enumerate(pnl_xcats):
-                pnl_xcats[i] = self._infer_return_by_xcat(pnl_xcat)
-
-            return (
-                QuantamentalDataFrame(self.pnls_df, _initialized_as_categorical=False)
-                .reduce_df(xcats=pnl_xcats)
-                .to_original_dtypes()
-            )
+        pass
 
     def _normalize_weights(self, weights: dict) -> dict:
         """
@@ -439,7 +424,7 @@ class MultiPnL:
         List[str]
             A list of unique category names from the "xcat" column in `pnls_df`.
         """
-        return self.pnls_df["xcat"].unique().tolist()
+        pass
 
     @property
     def return_xcats(self):
@@ -451,7 +436,7 @@ class MultiPnL:
         List[str]
             A list of unique return category names derived from the `xcat_to_ret` mapping.
         """
-        return list(set(self.xcat_to_ret.values()))
+        pass
 
     def _check_pnls_added(self, min_pnls: int = 1):
         """

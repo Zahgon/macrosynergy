@@ -144,36 +144,7 @@ class BaseModifiedRegressor(BaseEstimator, RegressorMixin, BasePanelBootstrap, A
             is passed into `adjust_analyical_se`, which should be implemented
             by the user if analytical, model-specific, expressions are required.
         """
-        # model
-        if not isinstance(model, BaseEstimator):
-            raise TypeError("model must be a valid `scikit-learn` estimator.")
-        if not isinstance(model, RegressorMixin):
-            raise TypeError("model must be a valid `scikit-learn` regressor.")
-
-        # method
-        if not isinstance(method, str):
-            raise TypeError("method must be a string.")
-        if method not in ["analytic", "bootstrap"]:
-            raise ValueError("method must be either 'analytic' or 'bootstrap'.")
-
-        # error_offset
-        if not isinstance(error_offset, numbers.Number):
-            raise TypeError("error_offset must be a float or an integer.")
-        if error_offset <= 0:
-            raise ValueError("error_offset must be greater than 0.")
-
-        # bootstrap_iters
-        if method == "bootstrap":
-            if not isinstance(bootstrap_iters, numbers.Integral):
-                raise TypeError("bootstrap_iters must be an integer.")
-            if bootstrap_iters <= 0:
-                raise ValueError("bootstrap_iters must be a positive integer.")
-
-        # analytic_method
-        if method == "analytic":
-            if analytic_method is not None:
-                if not isinstance(analytic_method, str):
-                    raise TypeError("analytic_method must be a string.")
+        pass
 
     def fit(
         self,

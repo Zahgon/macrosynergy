@@ -281,32 +281,7 @@ class LADRegressor(BaseEstimator, RegressorMixin):
         loss : float
             L1 loss induced by 'weights'.
         """
-        if sample_weight is None:
-            sample_weight = np.ones(X.shape[0])
-
-        raw_residuals = y - X @ weights
-        abs_residuals = np.abs(raw_residuals)
-        weighted_abs_residuals = abs_residuals * sample_weight
-
-        if alpha > 0:
-            if shrinkage_type == "l1":
-                if self.fit_intercept:
-                    l1_norm = np.sum(np.abs(weights[1:]))
-                else:
-                    l1_norm = np.sum(np.abs(weights))
-                return (
-                    np.mean(weighted_abs_residuals) + 2 * X.shape[0] * alpha * l1_norm
-                )
-            elif shrinkage_type == "l2":
-                if self.fit_intercept:
-                    l2_norm = np.sum(weights[1:] ** 2)
-                else:
-                    l2_norm = np.sum(weights**2)
-                return (
-                    np.mean(weighted_abs_residuals) + 2 * X.shape[0] * alpha * l2_norm
-                )
-
-        return np.mean(weighted_abs_residuals)
+        pass
 
     def _check_init_params(
         self, fit_intercept, positive, alpha, shrinkage_type, tol, maxiter
@@ -314,36 +289,7 @@ class LADRegressor(BaseEstimator, RegressorMixin):
         """
         Checks for constructor parameters.
         """
-        # fit_intercept
-        if not isinstance(fit_intercept, bool):
-            raise TypeError("The fit_intercept parameter must be a boolean.")
-        # positive
-        if not isinstance(positive, bool):
-            raise TypeError("The positive parameter must be a boolean.")
-        # alpha
-        if (not isinstance(alpha, numbers.Real)) or isinstance(alpha, bool):
-            raise TypeError("The alpha parameter must be numeric.")
-        if alpha < 0:
-            raise ValueError("The alpha parameter must be non-negative.")
-        # shrinkage_type
-        if not isinstance(shrinkage_type, str):
-            raise TypeError("The shrinkage_type parameter must be a string.")
-        if shrinkage_type not in ["l1", "l2"]:
-            raise ValueError(
-                "The shrinkage_type parameter must be either 'l1' or 'l2'."
-            )
-        # tol
-        if tol is not None:
-            if (not isinstance(tol, numbers.Real)) or isinstance(tol, bool):
-                raise TypeError("The tol parameter must be numeric.")
-            if tol < 0:
-                raise ValueError("The tol parameter must be non-negative.")
-        # maxiter
-        if maxiter is not None:
-            if (not isinstance(maxiter, numbers.Real)) or isinstance(maxiter, bool):
-                raise TypeError("The maxiter parameter must be an integer.")
-            if maxiter <= 0:
-                raise ValueError("The maxiter parameter must be positive.")
+        pass
 
     def _check_fit_params(self, X, y, sample_weight):
         """

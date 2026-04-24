@@ -830,25 +830,7 @@ class ReturnForecaster(BasePanelLearner):
         """
         Check the date is in the dataframe and all categories are available on the date.
         """
-        # Check that the date is in the span of the dataframe
-        min_date = df.real_date.min()
-        max_date = df.real_date.max()
-        if real_date <= min_date or real_date > max_date:
-            raise ValueError(
-                f"Real date {real_date} is either not larger than the earliest date in the dataframe"
-                " or nor smaller or equal to the latest date in the dataframe."
-            )
-
-        # Check that the date is in the dataframe
-        if real_date not in df.real_date.unique():
-            raise ValueError(f"Real date {real_date} is not in the dataframe.")
-
-        # Check that all categories are available on the date
-        num_categories = len(df[df.real_date == real_date].xcat.unique())
-        if num_categories != len(xcats):
-            raise ValueError(
-                f"Not all categories are available on the real date {real_date}."
-            )
+        pass
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ except ImportError as _exc:  # pragma: no cover
 
 logger: logging.Logger = logging.getLogger(__name__)
 
-# Ticker used only for connection testing — a liquid, always-available instrument.
+# Ticker used only for connection testing â€” a liquid, always-available instrument.
 _TEST_TICKER: str = "U:IBM"
 _TEST_FIELD: str = "P"
 
@@ -107,19 +107,7 @@ class DatastreamConnection:
         ConnectionError
             If ``DatastreamPy`` raises any exception during instantiation.
         """
-        logger.info("Connecting to Datastream Web Service as '%s' …", self._username)
-        try:
-            self.ds = dsweb.DataClient(None, self._username, self._password)
-            self._is_connected = True
-            logger.info("Successfully connected to DSWS.")
-            return self.ds
-        except Exception as exc:
-            self._is_connected = False
-            self.ds = None
-            logger.error("Failed to connect to DSWS: %s", exc)
-            raise ConnectionError(
-                f"Unable to establish a DSWS session for user '{self._username}': {exc}"
-            ) from exc
+        pass
 
     def disconnect(self) -> None:
         """Close the active DSWS session.
@@ -127,10 +115,7 @@ class DatastreamConnection:
         Resets the internal client reference and marks the instance as disconnected.
         Safe to call even when already disconnected.
         """
-        logger.info("Disconnecting from Datastream Web Service.")
-        self.ds = None
-        self._is_connected = False
-        logger.info("Disconnected from DSWS.")
+        pass
 
     def is_connected(self) -> bool:
         """Return ``True`` when an active client session exists.
@@ -141,7 +126,7 @@ class DatastreamConnection:
             ``True`` if both :attr:`_is_connected` is set *and* the underlying
             ``DataClient`` reference is not ``None``.
         """
-        return self._is_connected and self.ds is not None
+        pass
 
     def get_connection(self) -> "dsweb.DataClient":
         """Return the active ``DataClient``, connecting first if necessary.
@@ -156,12 +141,7 @@ class DatastreamConnection:
         ConnectionError
             Propagated from :meth:`connect` if authentication fails.
         """
-        if not self.is_connected():
-            logger.debug(
-                "No active connection found — calling connect() automatically."
-            )
-            self.connect()
-        return self.ds  # type: ignore[return-value]  # guaranteed non-None after connect
+        pass
 
     def test_connection(self) -> bool:
         """Verify the connection by issuing a trivial data request.
@@ -175,24 +155,7 @@ class DatastreamConnection:
             ``True`` if the test request returns a non-empty DataFrame, ``False``
             otherwise.
         """
-        logger.info("Testing DSWS connection with a trivial request …")
-        try:
-            ds = self.get_connection()
-            result = ds.get_data(
-                tickers=_TEST_TICKER,
-                fields=_TEST_FIELD,
-                kind=DSWS_KIND_TABULAR,
-            )
-            if result is not None and not result.empty:
-                logger.info("Connection test passed.")
-                return True
-            logger.warning(
-                "Connection test returned an empty DataFrame — treating as failure."
-            )
-            return False
-        except Exception as exc:
-            logger.error("Connection test failed with exception: %s", exc)
-            return False
+        pass
 
     def __enter__(self) -> "DatastreamConnection":
         """Connect on entering the ``with`` block.
@@ -216,7 +179,7 @@ class DatastreamConnection:
         Returns
         -------
         bool
-            Always ``False`` — exceptions are never suppressed.
+            Always ``False`` â€” exceptions are never suppressed.
         """
         self.disconnect()
         return False

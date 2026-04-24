@@ -247,11 +247,7 @@ class VintageData:
 
     @staticmethod
     def map_weekday(date):
-        day = date.weekday() - 5
-        if day >= 0:
-            date = VintageData.week_day(date, day)
-
-        return date
+        pass
 
     def make_grade2(self):
         """

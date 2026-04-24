@@ -252,29 +252,7 @@ class InformationStateChanges(object):
         InformationStateChanges
             An InformationStateChanges object.
         """
-
-        isc_df: pd.DataFrame = _load_isc_from_df(
-            df=df,
-            ticker=ticker,
-            value_column=value_column,
-            eop_column=eop_column,
-            grading_column=grading_column,
-            real_date_column=real_date_column,
-        )
-        isc_dict = {ticker: isc_df}
-        density_stats_df = _get_diff_density_stats_from_df(isc_df)
-        minx = isc_df["value"].first_valid_index()
-        maxx = isc_df["value"].last_valid_index()
-        isc: InformationStateChanges = cls(min_period=minx, max_period=maxx)
-        setattr(isc, "isc_dict", isc_dict)
-        setattr(isc, "density_stats_df", density_stats_df)
-        assert isinstance(isc, InformationStateChanges)
-        assert len(isc.isc_dict) == 1
-
-        if norm:
-            isc.calculate_score(**kwargs)
-
-        return isc
+        pass
 
     def to_qdf(
         self,
@@ -345,7 +323,7 @@ class InformationStateChanges(object):
         return return_dict
 
     def to_json(self, ticker: str) -> str:
-        return json.dumps(self.to_dict(ticker))
+        pass
 
     def get_releases(
         self,
@@ -376,62 +354,7 @@ class InformationStateChanges(object):
             A DataFrame with the latest releases for each ticker. If `latest_only` is
             False, all releases within the date range are returned.
         """
-
-        if excl_xcats is not None:
-            excl_xcat_err = "`excl_xcats` must be a list of strings"
-            if not isinstance(excl_xcats, list):
-                raise TypeError(excl_xcat_err)
-            if not all(isinstance(x, str) for x in excl_xcats):
-                raise TypeError(excl_xcat_err)
-        else:
-            excl_xcats = []
-
-        if not isinstance(latest_only, bool):
-            raise ValueError("`latest_only` must be a boolean")
-
-        dt_err = "`{varname}` must be a `pd.Timestamp` or an ISO formatted date"
-        for var_name in ["from_date", "to_date"]:
-            if not isinstance(eval(var_name), (pd.Timestamp, str, type(None))):
-                raise TypeError(dt_err.format(varname=var_name))
-            if isinstance(eval(var_name), str):
-                is_valid_iso_date(eval(var_name))
-
-        if from_date is None:
-            from_date = self._min_period
-        elif isinstance(from_date, str):
-            from_date = pd.Timestamp(from_date)
-        if to_date is None:
-            to_date = self._max_period
-        elif isinstance(to_date, str):
-            to_date = pd.Timestamp(to_date)
-
-        if from_date > to_date:
-            from_date, to_date = to_date, from_date
-            warnings.warn("`from_date` is greater than `to_date`. Swapping the dates.")
-
-        dfs_list = []
-        for k, v in self.items():
-            if get_xcat(k) in excl_xcats:
-                continue
-            s: pd.DataFrame = v.copy()
-            s = s[(s.index >= from_date) & (s.index <= to_date)]
-            s["ticker"] = k
-            if latest_only and not s.empty:
-                s = s.loc[[s.last_valid_index()]]
-
-            dfs_list.append(s.reset_index())
-
-        rel = (
-            pd.concat(dfs_list, axis=0)
-            .sort_values(by=["real_date", "eop", "ticker"])
-            .rename(columns={"diff": "change"})
-            .reset_index(drop=True)
-        )
-
-        if latest_only:
-            return rel.set_index("ticker")
-        else:
-            return rel
+        pass
 
     def temporal_aggregator_period(
         self,
@@ -642,68 +565,7 @@ def _load_isc_from_df(
     pd.DataFrame
         A DataFrame with the versioned data for the specified ticker.
     """
-    if not isinstance(df, pd.DataFrame):
-        raise ValueError("`df` must be a DataFrame")
-    if not isinstance(ticker, str):
-        raise ValueError("`ticker` must be a string")
-    if df.index.name == real_date_column:
-        df = df.reset_index()
-
-    all_cols_present = set(
-        [value_column, eop_column, grading_column, real_date_column]
-    ).issubset(df.columns)
-
-    if not (all_cols_present):
-        dx = {
-            var_str: var_val
-            for var_str, var_val in [
-                ("value_column", value_column),
-                ("eop_column", eop_column),
-                ("grading_column", grading_column),
-                ("real_date_column", real_date_column),
-            ]
-        }
-        raise ValueError(
-            "`df` must contain columns specified in `value_column`, `eop_column`,"
-            " `grading_column` and `real_date_column`, or have an index named with the value"
-            " of `real_date_column`.\n"
-            f"Args: {dx}"
-            f"Columns: {df.columns}"
-        )
-    df_temp = (
-        df[[real_date_column, value_column, eop_column, grading_column]]
-        .copy()
-        .sort_index()
-        .reset_index()
-    )
-    df_temp["count"] = df_temp.index
-    df_temp = pd.merge(
-        left=df_temp,
-        right=df_temp.groupby([eop_column], as_index=False)["count"].min(),
-        on=[eop_column],
-        how="outer",
-        suffixes=(None, "_min"),
-    )
-
-    # force all columns to be float
-    df_temp[value_column] = df_temp[value_column].astype(dtype="float64")
-    df_temp[grading_column] = df_temp[grading_column].astype(dtype="float64")
-
-    df_temp["version"] = df_temp["count"] - df_temp["count_min"]
-    df_temp["diff"] = df_temp[value_column].diff(periods=1)
-    df_temp = df_temp.set_index(real_date_column)[
-        [value_column, eop_column, "version", grading_column, "diff"]
-    ]
-
-    if any(df_temp[grading_column] > 3):
-        df_temp[grading_column] = df_temp[grading_column].astype(dtype="float64") / 10.0
-    if any(1 > df_temp[grading_column]) or any(df_temp[grading_column] > 3):
-        raise ValueError(
-            "Grading values must be between 1.0 and 3.0 (incl.),"
-            " or integers between 10 and 30"
-        )
-
-    return df_temp
+    pass
 
 
 def _get_diff_density_stats_from_df(
@@ -723,12 +585,7 @@ def _get_diff_density_stats_from_df(
     Dict[str, Union[float, str]
         A dictionary with the density stats.
     """
-
-    diff_mask = isc_df["diff"].abs() > 1e-12
-    diff_density = 100 * diff_mask.sum() / (~isc_df["value"].isna()).sum()
-    fvi, lvi = isc_df["value"].first_valid_index(), isc_df["value"].last_valid_index()
-    dtrange_str = f"{fvi.strftime('%Y-%m-%d')} : {lvi.strftime('%Y-%m-%d')}"
-    return {"diff_density": diff_density, "date_range": dtrange_str}
+    pass
 
 
 def _get_diff_density_stats(
@@ -965,15 +822,7 @@ class VolatilityEstimationMethods(metaclass=SubscriptableMeta):
         pd.Series
             The exponentially weighted absolute standard deviation of the Series.
         """
-
-        mean = s.ewm(halflife=halflife, min_periods=min_periods).mean()
-        sd = (
-            (s - mean.bfill())
-            .abs()
-            .ewm(halflife=halflife, min_periods=min_periods)
-            .mean()
-        )
-        return sd
+        pass
 
 
 CALC_SCORE_CUSTOM_METHOD_ERR_MSG = (

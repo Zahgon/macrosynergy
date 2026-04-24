@@ -157,7 +157,7 @@ class ScoreVisualisers:
             )
             if source_name == "Composite":
                 warnings.warn(
-                    f"'{source_name}' found in df — using pre-computed composite instead of "
+                    f"'{source_name}' found in df â€” using pre-computed composite instead of "
                     "recalculating it."
                 )
             composite_df = df[df["xcat"] == source_name].copy()
@@ -199,19 +199,7 @@ class ScoreVisualisers:
         self.xcat_labels = xcat_labels
 
     def _validate_params(self, cids, xcats, xcat_comp):
-        if cids and (
-            not isinstance(cids, list) or not all(isinstance(cid, str) for cid in cids)
-        ):
-            raise TypeError("cids must be a list of strings")
-
-        if xcats and (
-            not isinstance(xcats, list)
-            or not all(isinstance(xcat, str) for xcat in xcats)
-        ):
-            raise TypeError("xcats must be a list of strings")
-
-        if not isinstance(xcat_comp, str):
-            raise TypeError("xcat_comp must be a string")
+        pass
 
     def _create_df(
         self,
@@ -231,27 +219,7 @@ class ScoreVisualisers:
         """
         Helper function to create the DataFrame with z-scores.
         """
-        if no_zn_scores:
-            return reduce_df(df, xcats=xcats, cids=self.cids, blacklist=blacklist)
-
-        result_df = None
-        for xcat in xcats:
-            dfzm = make_zn_scores(
-                df,
-                xcat=xcat,
-                sequential=sequential,
-                cids=self.cids,
-                blacklist=blacklist,
-                iis=iis,
-                neutral=neutral,
-                pan_weight=pan_weight,
-                thresh=thresh,
-                min_obs=min_obs,
-                est_freq=est_freq,
-                postfix=postfix,
-            )
-            result_df = update_df(result_df, dfzm) if result_df is not None else dfzm
-        return result_df
+        pass
 
     def _plot_heatmap(
         self,

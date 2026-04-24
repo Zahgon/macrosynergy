@@ -91,22 +91,7 @@ def _check_estimation_frequency(df_wide: pd.DataFrame, rebal_freq: str) -> pd.Da
     pd.DataFrame
         dataframe with the estimated frequency.
     """
-
-    estimated_freq: pd.Series = estimate_release_frequency(df_wide=df_wide)
-
-    # for each series in the dataframe, check if the estimated frequency matches the rebal_freq
-    for _col in df_wide.columns:
-        if estimated_freq[_col] is None:
-            warnings.warn(
-                f"Unable to estimate frequency for `{_col}`",
-            )
-        elif estimated_freq[_col] != rebal_freq:
-            warnings.warn(
-                f"Estimated frequency for `{_col}` does not match "
-                f"the rebalancing frequency`{rebal_freq}`",
-            )
-
-    return df_wide
+    pass
 
 
 def _make_relative_value(
@@ -520,64 +505,7 @@ def multi_signal_contract_signals(
         strategies. It has the standard JPMaQS DataFrame. The contract signals have the
         following format "<cid>_<ctype>_<sname>_CSIG".
     """
-
-    # Check that the types are correct
-    types_dict: dict = {
-        "sig": str,
-        "cids": list,
-        "ctypes": list,
-        "cscales": (list, NoneType),
-        "csigns": (list, NoneType),
-        "basket_contracts": (list, NoneType),
-        "basket_weights": (list, NoneType),
-        "hedge_xcat": (str, NoneType),
-        "relative_value": bool,
-        "start": (str, NoneType),
-        "end": (str, NoneType),
-        "blacklist": (dict, NoneType),
-        "sname": str,
-    }
-
-    df = QuantamentalDataFrame(df)
-    _initialized_as_categorical: bool = df.InitializedAsCategorical
-
-    type_error_msg: str = "{} must be <{}> not <{}>"
-    value_error_msg: str = "{} must not be an empty {}"
-    for k, v in common_args.items():
-        if not isinstance(v, types_dict[k]):
-            raise TypeError(type_error_msg.format(k, types_dict[k], type(v)))
-        if types_dict[k] in [list, str, dict] and len(v) == 0:
-            raise ValueError(value_error_msg.format(k, str(types_dict[k])))
-
-    type_error_msg = type_error_msg + " ; in arguments passed for {}"
-    value_error_msg = value_error_msg + " ; in arguments passed for {}"
-
-    for dict_name, dict_args in contract_dicts.items():
-        for k, v in dict_args.items():
-            if not isinstance(v, types_dict[k]):
-                raise TypeError(
-                    type_error_msg.format(k, types_dict[k], type(v), dict_name)
-                )
-            if types_dict[k] in [list, str, dict] and len(v) == 0:
-                raise ValueError(
-                    value_error_msg.format(k, str(types_dict[k]), dict_name)
-                )
-
-    # Calculate the contract signals for each signal specification
-    # Keep updating the dataframe with the new signals to allow signals to be used to
-    # generate other signals
-    # the awkward syntax **{**a, **b} is used to update left dict values with right dict values
-    # to avoid conflicts in the keys of the two dictionaries
-
-    for dict_args in contract_dicts.values():
-        # TODO: use update_df?
-        df = QuantamentalDataFrame.from_qdf_list(
-            [df, contract_signals(df=df, **{**common_args, **dict_args})]
-        )
-
-    return QuantamentalDataFrame(
-        df, _initialized_as_categorical=_initialized_as_categorical
-    ).to_original_dtypes()
+    pass
 
 
 if __name__ == "__main__":

@@ -408,8 +408,7 @@ class Timer(object):
         return x, x - self.t0
 
     def lap(self) -> float:
-        self.t0, dt = self.timer()
-        return dt
+        pass
 
 
 def check_package_version(required_version: str):

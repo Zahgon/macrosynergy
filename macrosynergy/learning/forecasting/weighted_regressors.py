@@ -215,18 +215,7 @@ class BaseWeightedRegressor(BaseEstimator, RegressorMixin):
         """
         Checks for constructor parameters.
         """
-        if not isinstance(model, RegressorMixin):
-            raise TypeError(
-                "The model parameter must be an instance of a sklearn regressor."
-            )
-        if not isinstance(sign_weighted, bool):
-            raise TypeError("The sign_weighted parameter must be a boolean.")
-        if not isinstance(time_weighted, bool):
-            raise TypeError("The time_weighted parameter must be a boolean.")
-        if not isinstance(half_life, numbers.Number) or isinstance(half_life, bool):
-            raise TypeError("The half_life parameter must be a number.")
-        if half_life <= 0:
-            raise ValueError("The half_life parameter must be a positive number.")
+        pass
 
     def _check_fit_params(
         self,

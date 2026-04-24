@@ -528,46 +528,11 @@ class NaivePnL:
             the available tickers held in the reduced DataFrame. The reduced DataFrame
             consists exclusively of the signal & return categories.
         """
-
-        bm_dict = {}
-
-        for bm in bms:
-            # Accounts for appending "_NEG" to the ticker.
-            bm_s = bm.split("_", maxsplit=1)
-            cid = bm_s[0]
-            xcat = bm_s[1]
-            dfa = df[(df["cid"] == cid) & (df["xcat"] == xcat)]
-
-            if dfa.shape[0] == 0:
-                print(f"{bm} has no observations in the DataFrame.")
-            else:
-                df_single_bm = dfa.pivot(
-                    index="real_date", columns="xcat", values="value"
-                )
-                df_single_bm.columns = [bm]
-                bm_dict[bm] = df_single_bm
-                if bm not in tickers:
-                    self.df = update_df(self.df, dfa)
-
-        return bm_dict
+        pass
 
     @staticmethod
     def _apply_barriers(row, sig, entry_barrier, exit_barrier):
-        if abs(row[sig]) >= entry_barrier:
-            return np.sign(row[sig])
-        elif (
-            row["prev_sig"] is None or np.isnan(row["prev_sig"]) or row["prev_sig"] == 0
-        ):
-            # No position taken last rebalancing period
-            return 0
-        elif abs(row[sig]) > exit_barrier and np.sign(row[sig]) == np.sign(
-            row["prev_sig"]
-        ):
-            # Position taken and current signal is same as previous rebalanced signal
-            return np.sign(row[sig])
-        else:
-            # Position taken and current signal is different sign from previous rebalanced signal
-            return 0
+        pass
 
     @staticmethod
     def _make_signal(
@@ -1057,9 +1022,7 @@ class NaivePnL:
         ~pandas.DataFrame
             DataFrame containing the input signals (post any filtering).
         """
-        return QuantamentalDataFrame(self.df, self._as_categorical).reduce_df(
-            cids=self.cids, xcats=list(set(self.xcats) - set([self.ret]))
-        )
+        pass
 
     def get_generated_signals(self) -> pd.DataFrame:
         """
@@ -1070,14 +1033,7 @@ class NaivePnL:
         ~pandas.DataFrame
             DataFrame containing the generated signals.
         """
-        return QuantamentalDataFrame(
-            pd.concat(
-                [self.signal_df[xc].assign(xcat=xc) for xc in self.signal_df.keys()]
-            )
-            .dropna()
-            .reset_index(drop=True)
-            .rename(columns={"sig": "value"})
-        )
+        pass
 
     def get_asset_returns_data(self) -> pd.DataFrame:
         """
@@ -1088,9 +1044,7 @@ class NaivePnL:
         ~pandas.DataFrame
             DataFrame containing the returns used to generate the PnLs.
         """
-        return QuantamentalDataFrame(self.df, self._as_categorical).reduce_df(
-            cids=self.cids, xcats=[self.ret]
-        )
+        pass
 
     def get_pnls_returns_data(self) -> pd.DataFrame:
         """
@@ -1101,10 +1055,7 @@ class NaivePnL:
         ~pandas.DataFrame
             DataFrame containing the PnLs generated.
         """
-        return QuantamentalDataFrame(
-            self.df,
-            self._as_categorical,
-        ).reduce_df(cids=self.cids, xcats=self.pnl_names)
+        pass
 
     def signal_heatmap(
         self,
@@ -1310,9 +1261,7 @@ class NaivePnL:
         fig.autofmt_xdate()
 
         def fmt(x, pos=0, max_i=len(ticklabels) - 1):
-            i = int(x)
-            i = 0 if i < 0 else max_i if i > max_i else i
-            return dates[i]
+            pass
 
         ax.fmt_xdata = fmt
 
@@ -1488,8 +1437,7 @@ class NaivePnL:
         """
         Print list of names of available PnLs in the class instance.
         """
-
-        print(self.pnl_names)
+        pass
 
     def pnl_df(self, pnl_names: List[str] = None, cs: bool = False):
         """

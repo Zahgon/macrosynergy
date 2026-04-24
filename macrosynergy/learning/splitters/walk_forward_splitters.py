@@ -231,12 +231,7 @@ class ExpandingIncrementPanelSplit(WalkForwardPanelSplit):
         n_splits : int
             The number of splits.
         """
-        Xy = pd.concat([X, y], axis=1)
-        Xy.dropna(inplace=True)
-        real_dates = Xy.index.get_level_values(1)
-        self._determine_unique_training_times(Xy, real_dates)
-
-        return self.n_splits
+        pass
 
     def visualise_splits(
         self,
@@ -289,23 +284,7 @@ class ExpandingIncrementPanelSplit(WalkForwardPanelSplit):
             The number of time periods forward of each training set to use in the associated
             test set.
         """
-        # train_intervals
-        if not isinstance(train_intervals, int):
-            raise TypeError(
-                f"train_intervals must be an integer. Got {type(train_intervals)}."
-            )
-        if train_intervals < 1:
-            raise ValueError(
-                f"train_intervals must be an integer greater than 0. Got {train_intervals}."
-            )
-
-        # test_size
-        if not isinstance(test_size, int):
-            raise TypeError(f"test_size must be an integer. Got {type(test_size)}.")
-        if test_size < 1:
-            raise ValueError(
-                f"test_size must be an integer greater than 0. Got {test_size}."
-            )
+        pass
 
 
 class ExpandingFrequencyPanelSplit(WalkForwardPanelSplit):
@@ -488,9 +467,7 @@ class ExpandingFrequencyPanelSplit(WalkForwardPanelSplit):
 
         :return <int> n_splits: Returns the number of splits.
         """
-        self._determine_unique_time_splits(X, y)
-
-        return self.n_splits
+        pass
 
     def _determine_unique_training_times(self, Xy, real_dates):
         """
@@ -583,24 +560,7 @@ class ExpandingFrequencyPanelSplit(WalkForwardPanelSplit):
         test_freq,
     ):
         # expansion_freq
-        if not isinstance(expansion_freq, str):
-            raise TypeError(
-                f"expansion_freq must be a string. Got {type(expansion_freq)}."
-            )
-        if expansion_freq not in ["D", "W", "M", "Q", "Y"]:
-            raise ValueError(
-                f"expansion_freq must be one of 'D', 'W', 'M', 'Q' or 'Y'."
-                f" Got {expansion_freq}."
-            )
-
-        # test_freq
-        if not isinstance(test_freq, str):
-            raise TypeError(f"test_freq must be a string. Got {type(test_freq)}.")
-        if test_freq not in ["D", "W", "M", "Q", "Y"]:
-            raise ValueError(
-                f"test_freq must be one of 'D', 'W', 'M', 'Q' or 'Y'."
-                f" Got {test_freq}."
-            )
+        pass
         
     def visualise_splits(
         self,

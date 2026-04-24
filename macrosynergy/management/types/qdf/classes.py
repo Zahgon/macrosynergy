@@ -166,9 +166,7 @@ class QuantamentalDataFrame(QuantamentalDataFrameBase):
         QuantamentalDataFrame
             The QuantamentalDataFrame without the `ticker` column.
         """
-        if "ticker" not in self.columns:
-            raise ValueError("No `ticker` column found in the DataFrame.")
-        return self.drop(columns=["ticker"])
+        pass
 
     def reduce_df(
         self,

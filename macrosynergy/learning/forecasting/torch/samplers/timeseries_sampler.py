@@ -55,20 +55,7 @@ class TimeSeriesSampler(Sampler):
 
     def _create_batches(self, batch_size, dataset_size, aggregate_last, drop_last):
         """ Create list of batches """
-        batches = [
-            list(range(start, min(start + batch_size, dataset_size)))
-            for start in range(0, dataset_size, batch_size)
-        ]
-        if aggregate_last:
-            if len(batches) > 1 and len(batches[-1]) < batch_size:
-                batches[-2].extend(batches[-1])
-                batches = batches[:-1]
-
-        if drop_last:
-            if len(batches) > 1 and len(batches[-1]) < batch_size:
-                    batches = batches[:-1]
-        
-        return batches
+        pass
 
     def __iter__(self):
         """
@@ -95,21 +82,4 @@ class TimeSeriesSampler(Sampler):
         drop_last,
     ):
         # dataset
-        if not isinstance(dataset, torch.utils.data.Dataset):
-            raise TypeError("dataset must be a torch.utils.data.Dataset instance.")
-        # batch_size
-        if not isinstance(batch_size, numbers.Integral):
-            raise TypeError("batch_size must be an integer.")
-        if batch_size < 1:
-            raise ValueError("batch_size must be at least 1.")
-        # shuffle
-        if not isinstance(shuffle, bool):
-            raise TypeError("shuffle must be a boolean.")
-        # aggregate_last
-        if not isinstance(aggregate_last, bool):
-            raise TypeError("aggregate_last must be a boolean.")
-        # drop_last
-        if not isinstance(drop_last, bool):
-            raise TypeError("drop_last must be a boolean.")
-        if aggregate_last and drop_last:
-            raise ValueError("aggregate_last and drop_last cannot both be True.")
+        pass

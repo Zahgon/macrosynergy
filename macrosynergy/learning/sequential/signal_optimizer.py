@@ -983,20 +983,7 @@ class SignalOptimizer(BasePanelLearner):
         tick_fontsize: int, optional
             Font size of the ticks on the heatmap. Default is None.
         """
-        data = (
-            self.X[self.X.index.get_level_values("real_date") >= start_date]
-            if start_date else self.X
-        )
-
-        cid_count = data.groupby(level="real_date").count()
-        cid_count.index = cid_count.index.date
-
-        plt.figure(figsize=figsize)
-        sns.heatmap(cid_count.T, cmap="rocket_r")
-        plt.title(title)
-        plt.xticks(fontsize=tick_fontsize)
-        plt.yticks(fontsize=tick_fontsize)
-        plt.show()
+        pass
 
 
     def _checks_feature_selection_heatmap(
@@ -1100,36 +1087,7 @@ class SignalOptimizer(BasePanelLearner):
         title_fontsize: int, optional
             Font size of the title of the heatmap. Default is None.
         """
-        self._check_available_cid_heatmap(
-            title=title,
-            figsize=figsize,
-            xcats=xcats,
-            xcats_labels=xcat_labels,
-            start_date=start_date,
-            tick_fontsize=tick_fontsize,
-            title_fontsize=title_fontsize,
-        )
-
-        data = (
-            self.X[self.X.index.get_level_values("real_date") >= start_date]
-            if start_date else self.X
-        )
-
-        if xcats is not None:
-            data = data[xcats]
-
-        if xcat_labels is not None:
-            data = data.rename(xcat_labels, axis="columns")
-
-        cid_count = data.groupby(level="real_date").count()
-        cid_count.index = cid_count.index.date
-
-        plt.figure(figsize=figsize)
-        sns.heatmap(cid_count.T, cmap="rocket_r")
-        plt.title(title, fontsize=title_fontsize)
-        plt.xticks(fontsize=tick_fontsize)
-        plt.yticks(fontsize=tick_fontsize)
-        plt.show()
+        pass
 
     def _check_available_cid_heatmap(
         self,
@@ -1141,29 +1099,7 @@ class SignalOptimizer(BasePanelLearner):
         tick_fontsize: int,
         title_fontsize: int,
     ) -> None:
-        if not isinstance(title, str):
-            raise TypeError("title must be a string.")
-
-        if not isinstance(figsize, tuple):
-            raise TypeError("figsize must be a tuple.")
-
-        if len(figsize) != 2:
-            raise ValueError("The figsize argument must be a tuple of length 2.")
-
-        if xcats is not None and not isinstance(xcats, list):
-            raise TypeError("The xcats argument must be a list.")
-
-        if xcats_labels is not None and not isinstance(xcats_labels, dict):
-            raise TypeError("The xcats_labels argument must be a dictionary.")
-
-        if start_date is not None and not isinstance(start_date, (str, pd.Timestamp)):
-            raise TypeError("The start_date argument must be a pd.Timestamp or str.")
-
-        if tick_fontsize is not None and not isinstance(tick_fontsize, int):
-            raise TypeError("The tick_fontsize argument must be an integer.")
-
-        if title_fontsize is not None and not isinstance(title_fontsize, int):
-            raise TypeError("The title_fontsize argument must be an integer.")
+        pass
 
 
     def correlations_heatmap(
@@ -1216,55 +1152,7 @@ class SignalOptimizer(BasePanelLearner):
         correlated with the transformed features, providing insight into the transformation
         that took place.
         """
-        # Checks
-        self._checks_correlations_heatmap(
-            name=name,
-            feature_name=feature_name,
-            title=title,
-            cap=cap,
-            ftrs_renamed=ftrs_renamed,
-            figsize=figsize,
-        )
-
-        # Get the correlations
-        correlations = self.get_feature_correlations(name=name)
-        correlations = correlations[correlations.predictor_input == feature_name]
-        correlations = correlations.sort_values(by="real_date").drop(columns=["name"])
-        correlations["real_date"] = correlations["real_date"].dt.date
-
-        # Sort this dataframe based on the average correlation with each feature in
-        # pipeline_input
-        avg_corr = correlations.groupby("pipeline_input", observed=True)[
-            "pearson"
-        ].mean()
-        avg_corr = avg_corr.sort_values(ascending=False)
-        if cap is not None:
-            avg_corr = avg_corr.head(cap)
-
-        reindexed_columns = avg_corr.index
-        correlations = correlations[correlations.pipeline_input.isin(reindexed_columns)]
-        if ftrs_renamed is not None:
-            # rename items in correlations.pipeline_input based on ftrs_renamed
-            # but leave items not in ftrs_renamed as they are
-            correlations["pipeline_input"] = correlations["pipeline_input"].map(
-                lambda x: ftrs_renamed.get(x, x)
-            )
-
-        # Create the heatmap
-        plt.figure(figsize=figsize)
-        sns.heatmap(
-            correlations.pivot(
-                index="pipeline_input", columns="real_date", values="pearson"
-            ),
-            cmap="coolwarm_r",
-            cbar=True,
-        )
-        if title is None:
-            title = (
-                f"Correlation Heatmap for feature {feature_name} and pipeline {name}"
-            )
-        plt.title(title)
-        plt.show()
+        pass
 
     def _checks_correlations_heatmap(
         self,
@@ -1296,65 +1184,7 @@ class SignalOptimizer(BasePanelLearner):
         figsize : tuple of floats or ints
             Tuple of floats or ints denoting the figure size. Default is (12, 8).
         """
-        # name
-        if not isinstance(name, str):
-            raise TypeError("The pipeline name must be a string.")
-        if name not in self.ftr_corr.name.unique():
-            raise ValueError(
-                f"""The pipeline name {name} is not in the list of pipelines with calculated
-                correlation matrices. Please check the pipeline name carefully. If correct, please 
-                run calculate_predictions() first, or make sure `store_correlations` is
-                turned on. 
-                """
-            )
-        # feature name
-        if not isinstance(feature_name, str):
-            raise TypeError("The feature name must be a string.")
-        if feature_name not in self.ftr_corr.predictor_input.unique():
-            raise ValueError(
-                f"""The feature name {feature_name} is not in the list of features that
-                were passed into the final predictor. Please check the feature name carefully.
-                """
-            )
-        # title
-        if title is not None:
-            if not isinstance(title, str):
-                raise TypeError("The title must be a string.")
-        # cap
-        if cap is not None:
-            if not isinstance(cap, int):
-                raise TypeError("The cap must be an integer.")
-            if cap <= 0:
-                raise ValueError("The cap must be greater than zero.")
-        # ftrs_renamed
-        if ftrs_renamed is not None:
-            if not isinstance(ftrs_renamed, dict):
-                raise TypeError("The ftrs_renamed argument must be a dictionary.")
-            for key, value in ftrs_renamed.items():
-                if not isinstance(key, str):
-                    raise TypeError(
-                        "The keys of the ftrs_renamed dictionary must be strings."
-                    )
-                if not isinstance(value, str):
-                    raise TypeError(
-                        "The values of the ftrs_renamed dictionary must be strings."
-                    )
-                if key not in self.X.columns:
-                    raise ValueError(
-                        f"""The key {key} in the ftrs_renamed dictionary is not a feature 
-                        in the pipeline {name}.
-                        """
-                    )
-        # figsize
-        if not isinstance(figsize, tuple):
-            raise TypeError("The figsize argument must be a tuple.")
-        if len(figsize) != 2:
-            raise ValueError("The figsize argument must be a tuple of length 2.")
-        for element in figsize:
-            if not isinstance(element, numbers.Number) or isinstance(element, bool):
-                raise TypeError(
-                    "The elements of the figsize tuple must be floats or ints."
-                )
+        pass
 
     def feature_importance_timeplot(
         self,
@@ -1543,54 +1373,7 @@ class SignalOptimizer(BasePanelLearner):
         This method displays the time series of intercepts for a given pipeline, when
         available. This information is contained within a line plot.
         """
-        # Checks
-        if not isinstance(name, str):
-            raise TypeError("The pipeline name must be a string.")
-        if name not in self.intercepts.name.unique():
-            raise ValueError(
-                f"""The pipeline name {name} is not in the list of already-calculated 
-                pipelines. Please check the pipeline name carefully. If correct, please 
-                run calculate_predictions() first.
-                """
-            )
-        intercepts_df = self.get_intercepts(name)
-
-        # TODO: the next line will be made redundament once the signal optimiser checks for this
-        # and removes any pipelines with all NaN intercepts
-        if intercepts_df.iloc[:, 2:].isna().all().all():
-            raise ValueError(
-                f"""There are no non-NA intercepts for the pipeline {name}.
-                Cannot display a time series plot.
-                """
-            )
-        if not isinstance(title, str) and title is not None:
-            raise TypeError("The title must be a string.")
-        if not isinstance(figsize, tuple):
-            raise TypeError("The figsize argument must be a tuple.")
-        if len(figsize) != 2:
-            raise ValueError("The figsize argument must be a tuple of length 2.")
-        for element in figsize:
-            if not isinstance(element, (int, float)):
-                raise TypeError(
-                    "The elements of the figsize tuple must be floats or ints."
-                )
-
-        # Set the style
-        sns.set_style("darkgrid")
-
-        # Reshape dataframe for plotting
-        intercepts_df = intercepts_df.set_index("real_date")
-        intercepts_df = intercepts_df.iloc[:, 1]
-
-        # Create time series plot
-        fig, ax = plt.subplots()
-        intercepts_df.plot(ax=ax, figsize=figsize)
-        if title is not None:
-            plt.title(title)
-        else:
-            plt.title(f"Intercepts for pipeline: {name}")
-
-        plt.show()
+        pass
 
     def coefs_stackedbarplot(
         self,

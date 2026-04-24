@@ -112,41 +112,7 @@ def extrapolate_cost_from_dict(
     fids : Optional[List[str]]
         Optional list of traded fids to validate cost_dict coverage.
     """
-    if cost_dict is None:
-        return np.nan
-    if not isinstance(cost_dict, Mapping):
-        raise TypeError("`cost_dict` must be a mapping or None.")
-    if not isinstance(fid, str):
-        raise TypeError("`fid` must be a string.")
-    if fids is not None:
-        if not isinstance(fids, list) or not all(isinstance(x, str) for x in fids):
-            raise TypeError("`fids` must be a list of strings.")
-        missing = set(fids) - set(cost_dict.keys())
-        if missing:
-            raise ValueError(
-                "`cost_dict` is missing the following fids: "
-                + ", ".join(sorted(missing))
-            )
-    if fid not in cost_dict:
-        raise ValueError(f"`cost_dict` does not contain an entry for fid '{fid}'.")
-    args = cost_dict[fid]
-    if not isinstance(args, Mapping):
-        raise TypeError("`cost_dict[fid]` must be a mapping of cost arguments.")
-
-    required_keys = ("median_cost", "median_size", "pct90_cost", "pct90_size")
-    missing_keys = [k for k in required_keys if k not in args]
-    if missing_keys:
-        raise ValueError(
-            f"`cost_dict[{fid}]` is missing keys: " + ", ".join(missing_keys)
-        )
-
-    return extrapolate_cost(
-        trade_size=trade_size,
-        median_size=args["median_size"],
-        median_cost=args["median_cost"],
-        pct90_size=args["pct90_size"],
-        pct90_cost=args["pct90_cost"],
-    )
+    pass
 
 
 def _plot_costs_func(
@@ -263,13 +229,7 @@ class SparseCosts(object):
         Prepares data for use within the class, including setting up the wide DataFrame
         and fids. This method can be called again to refresh the data and cache.
         """
-
-        df_wide = QuantamentalDataFrame(self.df).to_wide()
-        self._all_fids = get_fids(self.df)
-        change_index = get_diff_index(df_wide)  # drop rows with no change
-        self.change_index: pd.DatetimeIndex = change_index
-        df_wide = df_wide.loc[change_index]
-        self.df_wide = df_wide
+        pass
 
     def get_costs(self, fid: str, real_date: str) -> pd.Series:
         """
@@ -354,18 +314,15 @@ class TransactionCosts(object):
 
     @property
     def change_index(self) -> pd.DatetimeIndex:
-        self.check_init()
-        return self.sparse_costs.change_index
+        pass
 
     @property
     def df_wide(self) -> pd.DataFrame:
-        self.check_init()
-        return self.sparse_costs.df_wide
+        pass
 
     @property
     def qdf(self) -> QuantamentalDataFrame:
-        self.check_init()
-        return self.sparse_costs.df
+        pass
 
     @staticmethod
     def from_qdf(qdf: QuantamentalDataFrame, fids: List[str]) -> "TransactionCosts":
@@ -542,16 +499,7 @@ class ExampleAdapter(TransactionCosts):  # pragma: no cover
         self, fid: str, trade_size: Number, real_date: str, factor=1
     ) -> Number:
         # some random computation
-        row = self.sparse_costs.get_costs(fid=fid, real_date=real_date)
-        d = dict(
-            trade_size=trade_size,
-            median_size=row[fid + self.size_n],
-            median_cost=row[fid + self.rcost_n],
-            pct90_size=row[fid + self.size_l],
-            pct90_cost=row[fid + self.rcost_l],
-        )
-        d["roll_cost"] = d["roll_cost"] * factor
-        return self.extrapolate_cost(**d)
+        pass
 
 
 if __name__ == "__main__":

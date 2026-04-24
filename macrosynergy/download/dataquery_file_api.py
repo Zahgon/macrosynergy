@@ -426,9 +426,7 @@ class DataQueryFileAPIClient:
         pd.DataFrame
             A DataFrame containing details of available groups.
         """
-        endpoint = "/groups"
-        payload = self._get(endpoint, {})
-        return pd.json_normalize(payload, record_path=["groups"])
+        pass
 
     def search_groups(self, keywords: str) -> pd.DataFrame:
         """
@@ -444,9 +442,7 @@ class DataQueryFileAPIClient:
         pd.DataFrame
             A DataFrame of groups matching the search criteria.
         """
-        endpoint = "/groups/search"
-        payload = self._get(endpoint, {"keywords": keywords})
-        return pd.json_normalize(payload, record_path=["groups"])
+        pass
 
     @functools.lru_cache(maxsize=None)
     def list_group_files(
@@ -475,32 +471,7 @@ class DataQueryFileAPIClient:
         pd.DataFrame
             A DataFrame listing the available file groups.
         """
-        if not any([include_full_snapshots, include_delta, include_metadata]):
-            raise ValueError(
-                "At least one of `include_full_snapshots`, `include_delta`, or "
-                "`include_metadata` must be True"
-            )
-
-        endpoint = "/group/files"
-        payload = self._get(endpoint, {"group-id": group_id})
-        df = pd.json_normalize(payload, record_path=["file-group-ids"])
-
-        isdeltafile = df["file-group-id"].str.endswith("_DELTA")
-        ismetadata = df["file-group-id"].str.contains("_METADATA")
-        isfullsnapshot = ~(isdeltafile | ismetadata)
-
-        mask = pd.Series(False, index=df.index)
-        if include_full_snapshots:
-            mask |= isfullsnapshot
-        if include_delta:
-            mask |= isdeltafile
-        if include_metadata:
-            mask |= ismetadata
-        df = df[mask]
-
-        df = df.sort_values(by=["item"]).reset_index(drop=True)
-
-        return df
+        pass
 
     @cache_decorator(ttl=60)
     def list_available_files(
@@ -759,14 +730,7 @@ class DataQueryFileAPIClient:
         pd.DataFrame
             A DataFrame with the file's availability status.
         """
-        if not ((bool(file_group_id) and bool(file_datetime)) ^ bool(filename)):
-            raise ValueError(
-                "One of `file_group_id` & `file_datetime`, or `filename` must be provided."
-            )
-        endpoint = "/group/file/availability"
-        params = {"file-group-id": file_group_id, "file-datetime": file_datetime}
-        payload = self._get(endpoint, params)
-        return pd.json_normalize(payload)
+        pass
 
     def download_file(
         self,
@@ -1204,71 +1168,7 @@ class DataQueryFileAPIClient:
         skip_download: bool = False,
     ) -> Dict[str, pd.DataFrame]:
         """Load JPMaQS metadata notification JSONs for a date."""
-        date: pd.Timestamp = (
-            pd_to_datetime_compat(date) if date is not None else pd.Timestamp.utcnow()
-        ).normalize()
-        if date > pd.Timestamp.utcnow().normalize():
-            today_utc = pd.Timestamp.utcnow().normalize()
-            raise ValueError(
-                "Provided `date` is in the future (UTC). "
-                f"Requested: {date.date()}, today (UTC): {today_utc.date()}."
-            )
-        if not skip_download:
-            to_dt = date + pd.offsets.BDay(1) - pd.Timedelta(seconds=1)
-            self.download_full_snapshot(
-                since_datetime=date,
-                to_datetime=to_dt,
-                include_full_snapshots=False,
-                include_delta=False,
-                include_metadata=True,
-            )
-        df = self.list_downloaded_files()
-        df: pd.DataFrame = df[
-            (df["dataset"] == "JPMAQS_METADATA_NOTIFICATIONS")
-            & df["file-name"].str.lower().str.endswith(".json")
-        ]
-        date = date.normalize()
-        df = df[df["file-timestamp"].dt.normalize() == date]
-        if df.empty:
-            logger.warning(f"No notification files found for date: {date.date()}")
-            return {}
-        json_contentts: Dict[str, pd.DataFrame] = {}
-        err_str = 'Invalid notification file (missing "sub_title"): '
-        title_err_str = "Unexpected notification title in file: "
-        expected_titles = [
-            "Missing Updates",
-            "Changed historical values",
-            "Additional information on missing updates",
-        ]
-        canonical_title_map = {t.upper(): t for t in expected_titles}
-        for jp in df["path"].apply(str).tolist():
-            _json = {}
-            with open(jp, "r", encoding="utf-8") as f:
-                _json: Dict[str, dict] = json.load(f)
-            if _json.get("metadata", {}).get("sub_title", None) is None:
-                logger.warning(err_str + jp)
-                continue
-            j_title: str = _json["metadata"]["sub_title"]
-            if j_title.upper() not in map(str.upper, expected_titles):
-                logger.warning(title_err_str + jp)
-                continue
-            canonical_title = canonical_title_map[j_title.upper()]
-            json_contentts[canonical_title] = pd.json_normalize(
-                _json, record_path=["data"]
-            )
-
-        if normalize_headers:
-            for key in json_contentts:
-                new_cols = [
-                    _col.replace(" ", "_")
-                    .replace("-", "_")
-                    .replace("(%)", "pct")
-                    .lower()
-                    for _col in json_contentts[key].columns
-                ]
-                json_contentts[key].columns = new_cols
-
-        return json_contentts
+        pass
 
     def get_revisions_notifications(
         self,
@@ -1296,13 +1196,7 @@ class DataQueryFileAPIClient:
         pd.DataFrame
             A DataFrame of revision notifications. Empty if none are found.
         """
-        jsons = self._load_metadata_jsons(
-            date=date, normalize_headers=normalize_headers
-        )
-        if "Changed historical values" not in jsons:
-            logger.warning("No `Changed historical values` notifications found.")
-            return pd.DataFrame()
-        return jsons["Changed historical values"]
+        pass
 
     def get_missing_data_notifications(
         self,
@@ -1335,45 +1229,7 @@ class DataQueryFileAPIClient:
         pd.DataFrame
             A DataFrame of missing-update notifications (optionally enriched).
         """
-        jsons = self._load_metadata_jsons(
-            date=date, normalize_headers=normalize_headers
-        )
-        df1 = jsons.get("Missing Updates", pd.DataFrame())
-        df2 = jsons.get("Additional information on missing updates", pd.DataFrame())
-
-        if df1.empty and df2.empty:
-            logger.warning("No `Missing Updates` or related notifications found.")
-            return pd.DataFrame()
-        if df2.empty:
-            logger.warning(
-                "No `Additional information on missing updates` notifications found."
-            )
-            return df1
-        if df1.empty:
-            logger.warning("No `Missing Updates` notifications found.")
-            return df2
-
-        left_join_key = None
-        if "Ticker" in df1.columns and "ticker" in df2.columns:
-            df1 = df1.rename(columns={"Ticker": "ticker"})
-        elif "ticker" in df1.columns and "Ticker" in df2.columns:
-            df2 = df2.rename(columns={"Ticker": "ticker"})
-
-        for candidate in ("Ticker", "ticker"):
-            if candidate in df1.columns and candidate in df2.columns:
-                left_join_key = candidate
-                break
-        if left_join_key is None:
-            raise KeyError(
-                'Expected a common join key ("Ticker" or "ticker") in notification data.'
-            )
-
-        df1 = (
-            df1.merge(df2, how="left", on=left_join_key)
-            .sort_values(by=left_join_key, ascending=True)
-            .reset_index(drop=True)
-        )
-        return df1
+        pass
 
     def download_full_snapshot(
         self,
@@ -1921,49 +1777,13 @@ class SegmentedFileDownloader:
 
     def _download_chunk(self, part_num: int, start_byte: int, end_byte: int) -> None:
         """Starts the download process for a single file chunk."""
-        self._download_chunk_retry(part_num, start_byte, end_byte, retries=1)
+        pass
 
     def _download_chunk_retry(
         self, part_num: int, start_byte: int, end_byte: int, retries: int
     ) -> None:
         """Downloads a specific byte range of the file with a retry mechanism."""
-        self.log(f"Downloading bytes [{start_byte}-{end_byte}]", part_num=part_num)
-        segment_headers = self.headers.copy()
-        segment_headers["Range"] = f"bytes={start_byte}-{end_byte}"
-        part_path = self.temp_dir / f"part_{part_num}"
-
-        try:
-            _wait_for_api_call(self.api_delay)
-            with requests.get(
-                headers=segment_headers,
-                url=self.url,
-                params=self.params,
-                proxies=self.proxies,
-                stream=True,
-                timeout=self.timeout,
-                verify=self.verify_ssl,
-            ) as response:
-                response.raise_for_status()
-                with open(part_path, "wb") as f:
-                    for chunk in response.iter_content(chunk_size=self.chunk_size):
-                        f.write(chunk)
-            self.log("Finished download.", part_num=part_num)
-        except KeyboardInterrupt:
-            raise
-        except Exception as e:
-            if isinstance(e, requests.exceptions.HTTPError):
-                if hasattr(e, "response") and hasattr(e.response, "status_code"):
-                    if 400 <= e.response.status_code < 500:
-                        retries = 0
-                        raise e
-            self.log(
-                f"FAILED download. Error: {e}", part_num=part_num, level=logging.ERROR
-            )
-            if retries > 0:
-                self.log("Retrying download...", part_num=part_num)
-                self._download_chunk_retry(part_num, start_byte, end_byte, retries - 1)
-            else:
-                raise
+        pass
 
     def _assemble_parts(self, final_path: Path, num_parts: int):
         """Combines the downloaded chunks into a single final file."""

@@ -100,47 +100,7 @@ class BasePanelImputer:
         """
         Returns the imputed DataFrame.
         """
-        business_dates = (
-            pd.date_range(start=self.start, end=self.end, freq="B")
-            .strftime("%Y-%m-%d")
-            .tolist()
-        )
-
-        full_idx = pd.MultiIndex.from_product(
-            [business_dates, self.xcats, self.cids], names=["real_date", "xcat", "cid"]
-        )
-
-        imputed_df = pd.DataFrame(index=full_idx).reset_index()
-        imputed_df["real_date"] = pd.to_datetime(imputed_df["real_date"])
-        imputed_df = imputed_df.merge(
-            self.df,
-            how="outer",
-            on=["real_date", "xcat", "cid"],
-            suffixes=("", ""),
-        )
-
-        imputed_df["value"] = imputed_df.groupby(["real_date", "xcat"], observed=True)[
-            "value"
-        ].transform(self.get_impute_function)
-
-        diff = self.df.merge(
-            imputed_df, how="outer", on=["real_date", "xcat", "cid"], suffixes=("", "_")
-        )
-        diff["imputed"] = diff["value"].isnull() & ~diff["value_"].isnull()
-
-        self.generate_blacklist(diff)
-
-        if not self.imputed:
-            warnings.warn(
-                "No imputation was performed. Consider changing the impute_method or min_cids."
-            )
-
-        imputed_df = reduce_df(
-            imputed_df, cids=self.cids, xcats=self.xcats, start=self.start, end=self.end
-        )
-        imputed_df["xcat"] = imputed_df["xcat"] + self.postfix
-        imputed_df.dropna(inplace=True)
-        return QuantamentalDataFrame(imputed_df, categorical=self._as_categorical)
+        pass
 
     def get_impute_function(self, group):
         """
@@ -163,37 +123,10 @@ class BasePanelImputer:
             DataFrame containing the differences between the original and imputed
             DataFrames.
         """
-        grouped = diff.groupby(["xcat", "cid"], observed=True)
-
-        for (xcat, cid), group in grouped:
-            group = group.sort_values(["real_date"]).reset_index(drop=True)
-            imputed_group = group[group["imputed"]]
-            if imputed_group.empty:
-                continue
-
-            consecutive_groups = (imputed_group.index.to_series().diff() != 1).cumsum()
-
-            date_ranges = (
-                imputed_group.groupby(consecutive_groups, observed=True)
-                .agg(start=("real_date", "first"), end=("real_date", "last"))
-                .reset_index(drop=True)
-            )
-
-            if len(date_ranges) == 1:
-                self.blacklist[xcat][cid] = (
-                    date_ranges.iloc[0]["start"],
-                    date_ranges.iloc[0]["end"],
-                )
-            else:
-                for i, row in date_ranges.iterrows():
-                    self.blacklist[xcat][f"{cid}_{i+1}"] = (row["start"], row["end"])
+        pass
 
     def return_blacklist(self, xcat: str = None):
-        if not self.imputed:
-            warnings.warn(
-                "No imputation was performed. The blacklist is empty.", RuntimeWarning
-            )
-        return self.blacklist if xcat is None else self.blacklist[xcat]
+        pass
 
 
 class MeanPanelImputer(BasePanelImputer):
@@ -203,10 +136,7 @@ class MeanPanelImputer(BasePanelImputer):
     """
 
     def get_impute_function(self, group):
-        if group.count() >= self.min_cids:
-            self.imputed = True
-            return group.fillna(group.mean())
-        return group
+        pass
 
 
 class MedianPanelImputer(BasePanelImputer):
@@ -216,7 +146,4 @@ class MedianPanelImputer(BasePanelImputer):
     """
 
     def get_impute_function(self, group):
-        if group.count() >= self.min_cids:
-            self.imputed = True
-            return group.fillna(group.median())
-        return group
+        pass

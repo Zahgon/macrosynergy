@@ -1070,10 +1070,7 @@ def _convert_to_single_metric_qdfs(
     List[QuantamentalDataFrame]
         List of QuantamentalDataFrames with a single metric.
     """
-    return [
-        qdf[[*QuantamentalDataFrameBase.IndexCols, metric]]
-        for metric in qdf.columns.difference(QuantamentalDataFrameBase.IndexCols)
-    ]
+    pass
 
 
 def concat_qdfs(

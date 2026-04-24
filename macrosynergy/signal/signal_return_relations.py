@@ -717,10 +717,7 @@ class SignalReturnRelations:
         bool
             True if variable is a list of strings, False otherwise.
         """
-
-        return isinstance(variable, list) and all(
-            isinstance(item, str) for item in variable
-        )
+        pass
 
     def manipulate_df(self, xcats: List[str], freq: str, agg_sig: str):
         """
@@ -1218,44 +1215,21 @@ class SignalReturnRelations:
             )
 
     def signals_table(self, sigs: List[str] = None):
-        warnings.warn(
-            "signals_table() has been deprecated will be removed in a subsequent "
-            "version, please now use multiple_relations_table()",
-            FutureWarning,
-        )
-        if sigs is None:
-            sigs = self.sigs
-        return self.multiple_relations_table(
-            rets=self.rets[0],
-            xcats=sigs,
-            freqs=self.freqs[0],
-            agg_sigs=self.agg_sigs[0],
-        )
+        pass
 
     def cross_section_table(self):
         """
         Deprecated method for cross-section table. Use `single_relation_table` instead.
         Shows a table of category values across cross-sections for a given date.
         """
-        warnings.warn(
-            "cross_section_table() has been deprecated will be removed in a subsequent "
-            "version, please now use "
-            " single_relation_table(table_type='cross_section_table')",
-            FutureWarning,
-        )
-        return self.single_relation_table(table_type="cross_section")
+        pass
 
     def yearly_table(self):
         """
         Deprecated method for yearly table. Use `single_relation_table` instead.
         Displays annual average values of selected categories across cross-sections.
         """
-        warnings.warn(
-            "yearly_table() has been deprecated will be removed in a subsequent "
-            "version, please now use single_relation_table(table_type='years')",
-            FutureWarning,
-        )
-        return self.single_relation_table(table_type="years")
+        pass
 
     def single_relation_table(
         self,
@@ -1813,19 +1787,15 @@ if __name__ == "__main__":
     cidx = ["AUD", "CAD", "GBP", "USD"]
 
     def spearman(x, y):
-        return stats.spearmanr(x, y)[0]
+        pass
 
     from statsmodels.tsa.stattools import grangercausalitytests
 
     def granger(x, y):
-        return grangercausalitytests(
-            np.array([x, y]).T, maxlag=3, addconst=True, verbose=False
-        )[1][0]["ssr_ftest"][0]
+        pass
 
     def granger_pval(x, y):
-        return grangercausalitytests(
-            np.array([x, y]).T, maxlag=3, addconst=True, verbose=False
-        )[1][0]["ssr_ftest"][1]
+        pass
 
     sigs = ["CRY"]
     # Additional signals.

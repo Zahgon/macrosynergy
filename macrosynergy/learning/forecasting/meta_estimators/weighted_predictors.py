@@ -71,12 +71,7 @@ class TimeWeightedWrapper(BaseEstimator, RegressorMixin):
         return self.model.predict(X)
     
     def _check_init_params(self, model, half_life):
-        if not isinstance(model, BaseEstimator):
-            raise TypeError("The 'model' parameter must be a scikit-learn compatible estimator.")
-        if not isinstance(model, (RegressorMixin, ClassifierMixin, Pipeline)):
-            raise TypeError("The 'model' parameter must be a regressor, classifier or sklearn pipeline.")
-        if half_life <= 0:
-            raise ValueError("The 'half_life' parameter must be a positive number.")
+        pass
         
     def _check_fit_params(self, X, y):
         if not isinstance(X, (np.ndarray, pd.DataFrame)):

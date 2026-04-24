@@ -126,30 +126,14 @@ class MultiLayerPerceptron(nn.Module):
         torch.Tensor
             Output tensor of shape (batch_size, n_outputs).
         """
-        latent = self.encoder(x)
-        output = self.head(latent)
-        return output
+        pass
 
     def _build_encoder(self, n_inputs, n_latent, encoder_activation, fit_encoder_intercept):
         # Identify encoder activation
-        activation_func = self.activation_map[encoder_activation]
-        # Build encoder
-        encoder_modules = [nn.Linear(n_inputs, n_latent[0], bias = fit_encoder_intercept), activation_func()]
-        if len(n_latent) > 1:
-            for layer_idx in range(1, len(n_latent)):
-                encoder_modules.append(
-                    nn.Linear(n_latent[layer_idx - 1], n_latent[layer_idx], bias = fit_encoder_intercept)
-                )
-                encoder_modules.append(activation_func())
-        
-        return nn.Sequential(*encoder_modules)
+        pass
     
     def _build_head(self, n_latent, n_outputs, head_activation, fit_head_intercept):
-        head = nn.Sequential(
-            nn.Linear(n_latent, n_outputs, bias = fit_head_intercept),
-            self.activation_map[head_activation]()
-        )
-        return head
+        pass
 
     def _check_init_params(
         self,
@@ -162,48 +146,7 @@ class MultiLayerPerceptron(nn.Module):
         fit_head_intercept,
     ):
         # n_inputs
-        if not isinstance(n_inputs, numbers.Integral):
-            raise TypeError("n_inputs must be an integer.")
-        if n_inputs < 1:
-            raise ValueError("n_inputs must be at least 1.")
-        # n_latent
-        if not isinstance(n_latent, numbers.Integral):
-            if not isinstance(n_latent, list):
-                raise TypeError("n_latent must be either an integer or a list of integers.")
-            if not all(isinstance(x, numbers.Integral) for x in n_latent):
-                raise TypeError("When n_latent is a list, all elements must be integers.")
-            if len(n_latent) <= 1:
-                raise ValueError("When n_latent is a list, it must contain more than one element.")
-            if not all(x >= 1 for x in n_latent):
-                raise ValueError("When n_latent is a list, all elements must be at least 1.")
-        else:
-            if n_latent < 1:
-                raise ValueError("When n_latent is an integer, it must be at least 1.")
-        # n_outputs
-        if not isinstance(n_outputs, numbers.Integral):
-            raise TypeError("n_outputs must be an integer.")
-        if n_outputs < 1:
-            raise ValueError("n_outputs must be at least 1.")
-        # encoder_activation
-        if not isinstance(encoder_activation, str):
-            raise TypeError("encoder_activation must be a string.")
-        if encoder_activation not in {"tanh", "relu", "sigmoid"}:
-            raise ValueError(
-                "encoder_activation must be one of 'tanh', 'relu', or 'sigmoid'."
-            )
-        # head_activation
-        if not isinstance(head_activation, str):
-            raise TypeError("head_activation must be a string.")
-        if head_activation not in {"tanh", "relu", "sigmoid", "identity"}:
-            raise ValueError(
-                "head_activation must be one of 'tanh', 'relu', 'sigmoid', or 'identity'."
-            )
-        # fit_encoder_intercept
-        if not isinstance(fit_encoder_intercept, bool):
-            raise TypeError("fit_encoder_intercept must be a boolean.")
-        # fit_head_intercept
-        if not isinstance(fit_head_intercept, bool):
-            raise TypeError("fit_head_intercept must be a boolean.")
+        pass
         
 if __name__=="__main__":
     print("========================================")

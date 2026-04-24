@@ -56,14 +56,7 @@ class BasePanelSplit(BaseCrossValidator, ABC):
         n_splits : int
             Number of splits in the cross-validator.
         """
-        # Checks
-        self._check_Xy(X, y)
-
-        # Determine number of splits in the cross-validator
-        if hasattr(self, "n_splits"):
-            return self.n_splits
-        else:
-            return len(list(self.split(X, y)))
+        pass
 
     def _calculate_xranges(
         self,
@@ -418,44 +411,7 @@ class WalkForwardPanelSplit(BasePanelSplit, ABC):
         max_periods : Integral
             The maximum number of time periods in each training set.
         """
-        # min_cids
-        if not isinstance(min_cids, Integral):
-            raise TypeError(f"min_cids must be an integer. Got {type(min_cids)}.")
-        if min_cids < 1:
-            raise ValueError(
-                f"min_cids must be an integer greater than 0. Got {min_cids}."
-            )
-        # min_periods
-        if not isinstance(min_periods, Integral):
-            raise TypeError(f"min_periods must be an integer. Got {type(min_periods)}.")
-        if min_periods < 1:
-            raise ValueError(
-                f"min_periods must be an integer greater than 0. Got {min_periods}."
-            )
-        # min_xcats
-        if not isinstance(min_xcats, Integral):
-            raise TypeError(f"min_xcats must be an integer. Got {type(min_xcats)}.")
-        if min_xcats < 1:
-            raise ValueError(
-                f"min_xcats must be an integer greater than 0. Got {min_xcats}."
-            )
-        # start_date
-        if start_date is not None and not isinstance(start_date, str):
-            raise TypeError(f"start_date must be a string. Got {type(start_date)}.")
-        if start_date is not None:
-            try:
-                datetime.datetime.fromisoformat(start_date)
-            except ValueError:
-                raise ValueError(
-                    f"start_date must be in ISO 8601 format. Got {start_date}."
-                )
-        # max_periods
-        if max_periods is not None and not isinstance(max_periods, Integral):
-            raise TypeError(f"max_periods must be an integer. Got {type(max_periods)}.")
-        if max_periods is not None and max_periods < 1:
-            raise ValueError(
-                f"max_periods must be an integer greater than 0. Got {max_periods}."
-            )
+        pass
 
     def _check_split_params(self, X, y, groups):
         """

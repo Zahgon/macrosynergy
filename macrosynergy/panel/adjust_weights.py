@@ -466,7 +466,7 @@ if __name__ == "__main__":
 
     def sigmoid(x, amplitude=1.0, steepness=1.0, midpoint=0.0):
         """Sigmoid function with parameters for amplitude, steepness, and midpoint."""
-        return amplitude / (1 + np.exp(-steepness * (x - midpoint)))
+        pass
 
     params = {"amplitude": 1, "steepness": 4, "midpoint": 1}
 
